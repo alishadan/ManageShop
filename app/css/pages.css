@@ -1,0 +1,168 @@
+/* Page layouts for the Add / View / Search / Edit screens. */
+
+.add-entity-pd,
+.view-entity-pd,
+.search-entity-pd,
+.edit-entity-pd {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+/* --- Add --- */
+
+.add-entity-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.add-table-wrap {
+    overflow-x: auto;
+}
+
+.add-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.add-table th,
+.add-table td {
+    padding: 4px;
+    text-align: left;
+    vertical-align: bottom;
+}
+
+.add-table th {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+.add-table td input {
+    width: 100%;
+}
+
+.add-product-section .add-table {
+    min-width: 900px;
+}
+
+/* --- View / Search results --- */
+
+.view-section,
+.body-search {
+    overflow-x: auto;
+}
+
+.view-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.view-table th,
+.view-table td {
+    padding: 8px 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+}
+
+.view-table th {
+    background: var(--surface);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.view-table tbody tr:hover {
+    background: #f9faf9;
+}
+
+.view-message,
+.search-message,
+.edit-message {
+    margin: 6px 0;
+    color: var(--muted);
+}
+
+.view-message--error,
+.search-message--error,
+.edit-message--error {
+    color: var(--danger);
+}
+
+/* --- Search --- */
+
+.search-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.head-search,
+.edit-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.head-search input,
+.edit-head input,
+.edit-head .name-suggest-field {
+    flex: 1 1 240px;
+}
+
+/* --- Edit --- */
+
+.edit-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.body-edit {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-x: auto;
+}
+
+.edit-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+.edit-field {
+    display: flex;
+    flex: 1 1 140px;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.edit-field > span {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+}
+
+.edit-status {
+    font-size: 13px;
+    color: var(--accent);
+}
+
+.edit-status--error {
+    color: var(--danger);
+}

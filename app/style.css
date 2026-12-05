@@ -1,0 +1,98 @@
+@import url("css/header.css");
+@import url("css/body.css");
+@import url("css/box.css");
+@import url("css/pages.css");
+@import url("css/invoice.css");
+
+:root {
+    --ink: #111111;
+    --paper: #ffffff;
+    --surface: #f4f5f4;
+    --line: #d5d7d5;
+    --muted: #63676a;
+    --accent: #2e7d32;
+    --accent-dark: #1b5e20;
+    --danger: #b00020;
+    --radius: 6px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    height: 100%;
+}
+
+body {
+    min-height: 100%;
+    margin: 0;
+    padding: 18px;
+    background: #e9eae9;
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 15px;
+    line-height: 1.45;
+}
+
+.main {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+input {
+    min-width: 0;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+}
+
+input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+}
+
+button {
+    font: inherit;
+}
+
+@media print {
+    body {
+        padding: 0;
+        background: #fff;
+    }
+
+    .main {
+        max-width: none;
+    }
+
+    .header,
+    .navigation,
+    .plus_box,
+    .special_box {
+        display: none !important;
+    }
+
+    .body_template,
+    .invoice-pd {
+        padding: 0;
+        border: none;
+    }
+
+    .invoice-row {
+        border-bottom: 1px solid #000;
+    }
+
+    .input_box,
+    .price-count,
+    .total-box {
+        border: none;
+        background: transparent;
+    }
+}

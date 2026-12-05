@@ -1,0 +1,119 @@
+.black_box {
+    padding: 8px 14px;
+    border: 2px solid var(--ink);
+    border-radius: var(--radius);
+    background: var(--ink);
+    color: #fff;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.15s, color 0.15s;
+}
+
+.black_box:hover {
+    background: var(--paper);
+    color: var(--ink);
+}
+
+.name_box {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 12px;
+    border: 2px solid var(--ink);
+    border-radius: var(--radius);
+    background: var(--surface);
+    font-weight: 800;
+    letter-spacing: 0.5px;
+}
+
+.raw_box {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.special_box {
+    padding: 10px 16px;
+    border: 2px solid var(--ink);
+    border-radius: var(--radius);
+    background: var(--accent);
+    color: #fff;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.15s, transform 0.05s;
+}
+
+.special_box:hover {
+    background: var(--accent-dark);
+}
+
+.special_box:active {
+    transform: translateY(1px);
+}
+
+.plus_box {
+    align-self: flex-start;
+    padding: 10px 16px;
+    border: 2px dashed var(--ink);
+    border-radius: var(--radius);
+    background: var(--paper);
+    color: var(--ink);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.plus_box:hover {
+    background: var(--surface);
+}
+
+.submit-box {
+    padding: 10px 16px;
+    border: 2px solid var(--ink);
+    border-radius: var(--radius);
+    background: var(--ink);
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.submit-box:hover {
+    background: #333;
+}
+
+.submit-box:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.text_box {
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+.text_box--error {
+    border-color: var(--danger);
+    background: #fdecef;
+    color: var(--danger);
+}
+
+.entity-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+}
+
+.entity-header .name_box {
+    margin-right: auto;
+}

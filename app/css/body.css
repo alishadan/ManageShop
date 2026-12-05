@@ -1,0 +1,51 @@
+.body_template {
+    min-height: 320px;
+    padding: 16px;
+    border: 2px solid var(--ink);
+    border-radius: var(--radius);
+    background: var(--paper);
+}
+
+.pd {
+    width: 100%;
+}
+
+.pd__inner {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    align-content: start;
+}
+
+/* Option pages use a vertical menu: every option sits in its own div row. */
+.pd__inner.option-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.option-row {
+    display: block;
+}
+
+.option-row > .special_box {
+    width: 100%;
+}
+
+.pd__pending {
+    color: var(--muted);
+}
+
+.about-pd {
+    max-width: 640px;
+}
+
+.about-pd h2 {
+    margin: 0 0 8px;
+    font-size: 20px;
+}
+
+.about-pd p {
+    margin: 0;
+    color: var(--muted);
+}
