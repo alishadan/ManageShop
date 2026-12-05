@@ -1,0 +1,28 @@
+flowchart LR
+    OWNER["Shop Owner"]
+
+    P1(("1.0\nManage Invoice"))
+    P2(("2.0\nManage Customers"))
+    P3(("3.0\nManage Products"))
+    P4(("4.0\nManage Suppliers"))
+
+    D1[("D1 Products")]
+    D2[("D2 Customers")]
+    D3[("D3 Suppliers")]
+    D4[("D4 Invoices + Items")]
+
+    OWNER -->|"line items"| P1
+    P1 -->|"row and grand totals"| OWNER
+    P1 <--> D4
+
+    OWNER -->|"customer records, search term"| P2
+    P2 -->|"customer records"| OWNER
+    P2 <--> D2
+
+    OWNER -->|"product records, search term"| P3
+    P3 -->|"product records"| OWNER
+    P3 <--> D1
+
+    OWNER -->|"supplier records, search term"| P4
+    P4 -->|"supplier records"| OWNER
+    P4 <--> D3

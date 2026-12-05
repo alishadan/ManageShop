@@ -1,0 +1,6 @@
+flowchart LR
+    OWNER["Shop Owner"]
+    SYSTEM(("EditManageShop"))
+
+    OWNER -->|"invoice lines, customer / product / supplier data, search terms"| SYSTEM
+    SYSTEM -->|"saved records, saved invoices, search results, invoice totals"| OWNER

@@ -1,0 +1,157 @@
+classDiagram
+    class App {
+        +Header header
+        +Body body
+        +init()
+    }
+    class Header {
+        +string title
+        +Navigation navigation
+    }
+    class Navigation {
+        +BlackBox home
+        +BlackBox about
+    }
+    class Body {
+        +Pd currentPd
+        +show(type)
+    }
+    class Pd {
+        +element
+        +build(type, onNavigate)
+    }
+    class SpecialBox {
+        +string text
+        +callback
+    }
+    class OptionList {
+        +element
+        +OptionList(boxes, extraClassName)
+    }
+    class BlackBox {
+        +string text
+        +callback
+    }
+    class NameBox {
+        +string text
+    }
+    class RawBox {
+        +string text
+    }
+    class PlusBox {
+        +callback
+    }
+    class SubmitBox {
+        +callback
+    }
+    class TextBox {
+        +string data
+    }
+    class TopBar {
+        +NameBox name
+        +SpecialBox backBtn
+    }
+    class AddEntitySection {
+        +string entityType
+        +array columns
+        +addRow()
+        +clearRows()
+        +collectRecords()
+        +submit()
+    }
+    class EntityRecord {
+        +array columns
+        +object inputs
+        +bool isEmpty
+        +object value
+    }
+    class ViewEntitySection {
+        +init()
+        +renderTable()
+    }
+    class SearchSection {
+        +HeadSearch head
+        +handleSearch(query)
+        +renderResults()
+    }
+    class HeadSearch {
+        +input searchInput
+        +SpecialBox searchBtn
+    }
+    class EditEntitySection {
+        +list products
+        +handleSearch(query)
+        +productList()
+        +refreshProducts()
+        +field()
+        +renderRow(record)
+        +runSave()
+    }
+    class InvoiceSection {
+        +HeadInvoice headInvoice
+        +TotalBox totalBox
+        +string mode
+        +string invoiceType
+        +list savedList
+        +list products
+        +list suppliers
+        +setMode(mode)
+        +addNewRow()
+        +loadProducts()
+        +loadSuppliers()
+        +saveInvoice()
+        +saveNewSupplier(invoice)
+        +syncPurchaseProducts()
+        +loadSaved()
+        +deleteSaved(id)
+    }
+    class HeadInvoice {
+        +HeadInvoiceTop top
+        +HeadInvoiceBottom bottom
+    }
+    class InvoiceRecord {
+        +input nameInput
+        +input priceInput
+        +input countInput
+        +span totalDisplay
+        +div suggestions
+        +refreshSuggestions()
+        +chooseProduct(product)
+        +handleNameKeydown(event)
+    }
+    class PurchaseInvoiceRecord {
+        +input nameInput
+        +map fields
+        +span totalDisplay
+        +productValue
+        +applyProduct(product)
+        +applyExactMatch()
+        +hydrateProductDetails()
+        +refreshSuggestions()
+    }
+    class TotalBox {
+        +span amountDisplay
+        +calculate()
+    }
+
+    App *-- Header
+    App *-- Body
+    Header *-- Navigation
+    Navigation --> BlackBox
+    Body --> Pd
+    Pd ..> OptionList
+    OptionList *-- SpecialBox
+    Pd ..> AddEntitySection
+    Pd ..> ViewEntitySection
+    Pd ..> SearchSection
+    Pd ..> EditEntitySection
+    Pd ..> InvoiceSection
+    AddEntitySection *-- EntityRecord
+    AddEntitySection ..> TopBar
+    ViewEntitySection ..> TopBar
+    SearchSection *-- HeadSearch
+    EditEntitySection ..> TopBar
+    InvoiceSection *-- HeadInvoice
+    InvoiceSection *-- InvoiceRecord
+    InvoiceSection *-- PurchaseInvoiceRecord
+    InvoiceSection *-- TotalBox

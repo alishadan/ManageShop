@@ -1,0 +1,33 @@
+flowchart TB
+    subgraph BROWSER["Browser - app/"]
+        direction TB
+        PAGE["Page code\nAddEntity.js, viewEntity.js,\nsearchEntity.js, editEntity.js,\ninvoice.js"]
+        APIJS["api.js\ngetDataBackend\nsearchBackend\nsaveDataBackend\ngetInvoicesBackend\nsaveInvoiceBackend\ndeleteInvoiceBackend"]
+        REQ["request()\nfetch + 10 s timeout\nHTTP status turned into Error"]
+        PAGE -->|"calls"| APIJS
+        APIJS -->|"calls"| REQ
+    end
+
+    subgraph SERVER["Go server - internal/server - http://localhost:8080"]
+        direction TB
+        HTTP["http.Server"]
+        LOG["withLogging\nlogs /api/ calls"]
+        CORS["withCORS\nallows other origins"]
+        MUX["http.ServeMux"]
+        API["apiHandler\nentities: GET / POST / PUT\ninvoice: GET / POST / PUT / DELETE"]
+        STORE["Store\nread.go, write.go, invoice.go\nList, Search, Save,\nListInvoices, SaveInvoice"]
+        STATIC["staticHandler\nserves app/"]
+        HTTP --> LOG --> CORS --> MUX
+        MUX -->|"/api/..."| API
+        MUX -->|"/ and assets"| STATIC
+        API --> STORE
+    end
+
+    DB[("SQLite\nshop.db\nproducts, customers, suppliers,\ninvoices, invoice_items")]
+
+    REQ -->|"HTTP request"| HTTP
+    STORE -->|"SQL"| DB
+    DB -->|"rows"| STORE
+    STORE -->|"records"| API
+    API -->|"JSON response"| REQ
+    STATIC -.->|"serves main.html, js/, css/"| PAGE

@@ -1,0 +1,76 @@
+flowchart TD
+    subgraph START["Open(path) at startup"]
+        direction TB
+        O1["sql.Open sqlite\nshop.db + pragmas"]
+        O2["SetMaxOpenConns(1)\nSQLite has one writer"]
+        O3["Ping"]
+        O4["migrate()\nCREATE TABLE IF NOT EXISTS"]
+        O5["seed()\ninsert samples only when\na table is empty"]
+        O1 --> O2 --> O3 --> O4 --> O5
+    end
+
+    subgraph READ["Read path"]
+        direction TB
+        L["List(entity)"]
+        S["Search(entity, term)"]
+        LQ["SELECT id, cols FROM table\nORDER BY id"]
+        SQ["WHERE name / code / phone / supplier\nLIKE ? ESCAPE wildcards"]
+        SCAN["scanRows -> scanRow\nSQL values to JSON keys"]
+        L --> LQ --> SCAN
+        S -->|"empty term"| LQ
+        S -->|"term"| SQ --> SCAN
+    end
+
+    subgraph WRITE["Save(entity, records)"]
+        direction TB
+        W1["specFor(entity)\nunknown -> ErrUnknownEntity"]
+        W2["mutex.Lock\none save at a time"]
+        W3["BEGIN transaction"]
+        W4["saveOne for each record"]
+        W5["COMMIT"]
+        W1 --> W2 --> W3 --> W4 --> W5
+        W4 -.->|"error"| W6["ROLLBACK"]
+    end
+
+    subgraph ONE["saveOne(record)"]
+        direction TB
+        C1["recordID()\npositive id?"]
+        C2["INSERT\nAUTOINCREMENT gives new id"]
+        C3["SELECT existing row"]
+        C4["merge only supplied fields\nUPDATE"]
+        C5["INSERT with that id"]
+        C1 -->|"no"| C2
+        C1 -->|"yes"| C3
+        C3 -->|"found"| C4
+        C3 -->|"not found"| C5
+    end
+
+    subgraph INV["Invoice functions (invoice.go)"]
+        direction TB
+        I1["ListInvoices()\nheaders newest first"]
+        I2["GetInvoice(id)"]
+        I3["SaveInvoice(invoice)\nvalidate type + total,\nadjust stock by type, transaction"]
+        I4["DeleteInvoice(id)\nreverse stock effect, transaction"]
+        I5["attachInvoiceItems()\none query for all items"]
+        I6["adjustProductStock()\nrestore old, subtract new"]
+        I1 --> I5
+        I2 --> I5
+        I3 --> I2
+        I3 --> I6
+        I4 --> I6
+    end
+
+    V["toDBValue(column, value)\nnumber to REAL, text to TEXT,\nnull to NULL"]
+    R["[]Record / Invoice\nencoded as JSON"]
+
+    O5 --> L
+    O5 --> S
+    O5 --> W1
+    W4 --> C1
+    ONE --> V
+    V --> R
+    SCAN --> R
+    W5 --> R
+    I1 --> R
+    I2 --> R
+    I3 --> R

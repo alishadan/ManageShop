@@ -1,0 +1,63 @@
+sequenceDiagram
+    participant PAGE as invoice.js
+    participant API as api.js
+    participant HTTP as Go apiHandler
+    participant DB as Store
+    participant SQL as SQLite
+
+    PAGE->>PAGE: collectInvoice() skips empty rows, validates, adds type
+    PAGE->>API: saveInvoiceBackend(invoice)
+    API->>HTTP: POST /api/invoice (JSON)
+    HTTP->>HTTP: decodeInvoice()
+    HTTP->>DB: SaveInvoice(invoice)
+    DB->>DB: validateInvoice(), invoiceTotal()
+    DB->>SQL: BEGIN
+    alt id is 0 (new invoice)
+        DB->>SQL: INSERT invoices (type, party, total)
+    else id is set (existing invoice)
+        DB->>SQL: SELECT old type + invoice_items
+        DB->>SQL: UPDATE invoices (type, party, total)
+        DB->>SQL: DELETE invoice_items
+        DB->>SQL: reverse old stock effect
+    end
+    alt type is purchase
+        DB->>SQL: products.quantity += new item quantities
+    else type is sale
+        DB->>SQL: products.quantity -= new item quantities
+    end
+    DB->>SQL: INSERT invoice_items (one per row)
+    DB->>SQL: COMMIT
+    DB->>SQL: SELECT invoice + items
+    SQL-->>DB: stored invoice
+    DB-->>HTTP: Invoice
+    HTTP-->>API: 200 { success, invoice }
+    API-->>PAGE: saved invoice
+    opt purchase invoice with a new supplier name
+        PAGE->>API: saveDataBackend('supplier', { name, phone })
+        API->>HTTP: POST /api/supplier
+        HTTP->>DB: Save supplier
+        DB-->>HTTP: saved supplier
+        HTTP-->>API: 200 { success, saved }
+        API-->>PAGE: saved supplier
+    end
+    opt purchase invoice with product rows
+        PAGE->>API: getDataBackend('product')
+        API->>HTTP: GET /api/product
+        HTTP->>DB: List products
+        DB-->>HTTP: products
+        HTTP-->>API: 200 [products]
+        API-->>PAGE: current products
+        loop each row
+            alt product name exists
+                PAGE->>API: saveDataBackend('product', row + id + reloaded stock)
+                API->>HTTP: POST /api/product (record with id)
+            else product name is new
+                PAGE->>API: saveDataBackend('product', row + stock)
+                API->>HTTP: POST /api/product (new record)
+            end
+            HTTP->>DB: Save product
+            DB-->>HTTP: saved product
+            HTTP-->>API: 200 { success, saved }
+        end
+    end
+    PAGE->>PAGE: remember type + id, show status, reload products

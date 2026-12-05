@@ -1,0 +1,384 @@
+EditManageShop - Design
+=======================
+
+1. Layers
+---------
+Template layer  App, Header, Navigation, Body          (main.js)
+Routing layer   Pd                                     (js/pd.js)
+Page layer      Main, About, Invoice, Entity, Add,     (js/*.js)
+                View, Search, Edit
+Component layer SpecialBox, BlackBox, NameBox,         (js/box.js)
+                RawBox, PlusBox, SubmitBox, TextBox,
+                TopBar
+Data layer      api.js (HTTP calls), entities.js (field keys,
+                input types and per-screen labels)
+Backend layer   cmd/editshop/main.go, internal/server (HTTP API)
+Storage layer   internal/database (SQLite): database.go, schema.go,
+                seed.go, read.go, write.go, values.go
+Style layer     style.css and css/*.css
+
+2. Template (main.js)
+---------------------
+class App
+  element    div.main
+  header     Header
+  body       Body
+  init()     mounts the app into #app and sets document.title
+
+class Header
+  title      string
+  navigation Navigation
+  element    header.header
+  Contains a title span and the navigation.
+
+class Navigation
+  home       BlackBox("HOME")
+  about      BlackBox("ABOUT")
+  element    div.navigation
+
+class Body
+  currentPd  Pd
+  element    main.body_template
+  show(type) replaces the content with new Pd(type, onNavigate)
+
+Both the header and the body call the same show(type) function, so every
+click that navigates passes a route string to Body.
+
+3. Routing (js/pd.js)
+---------------------
+class Pd
+  element    div.pd.pd--<type>
+  build(type, onNavigate)
+  viewFor(type, onNavigate)
+
+viewFor returns a factory function or null:
+
+  home                          -> createMainPd
+  about                         -> createAboutPd
+  invoice                       -> createInvoicePd (options)
+  purchaseinvoicepd | saleinvoicepd
+                                -> createInvoiceFormPd
+  viewinvoicepd                 -> createInvoiceViewPd
+  product | customer | supplier -> createEntityPd
+  (add|view|search|edit) +
+  (product|customer|supplier) + "pd"
+                                -> AddEntity | ViewEntity |
+                                   SearchEntity | EditEntity
+
+The sub-page pattern is matched case-insensitively with a regular
+expression, so "AddProductPd" and "AddproductPd" are equivalent.
+
+If a factory returns a Promise, Pd inserts a placeholder and replaces it
+when the promise resolves. (Current pages are synchronous, so this path is
+not used.)
+
+4. Components (js/box.js)
+-------------------------
+class SpecialBox
+  text, callback
+  element  button.special_box
+  click -> callback(text.toLowerCase())
+
+class OptionList
+  boxes, extraClassName
+  element  div.pd__inner.option-list
+  Each box becomes a div.option-row containing its button, so the options
+  stack one per line on the main page and every sub-main page.
+
+class BlackBox
+  text, callback
+  element  span.black_box
+  click -> callback(text.toLowerCase())
+
+class NameBox
+  text
+  element  div.name_box
+
+class RawBox
+  text
+  element  span.raw_box
+
+class PlusBox
+  text, callback
+  element  button.plus_box
+  click -> callback()
+
+class SubmitBox
+  text, callback
+  element  button.submit-box
+  click -> callback()
+
+class TextBox
+  data
+  element  div.text_box
+
+class TopBar
+  action, entityType, onNavigate
+  name     NameBox("<Action> <Entity>")
+  backBtn  SpecialBox("Back") -> onNavigate(entityType)
+  element  div.entity-header
+
+SpecialBox and BlackBox lowercase their text before calling the callback.
+Pages that need a specific route pass an explicit callback instead of
+relying on the text.
+
+5. Pages
+--------
+createMainPd(onNavigate)
+  OptionList with four SpecialBox: INVOICE, CUSTOMER, PRODUCTS, SUPPLIER.
+  Every option sits in its own div row.
+
+createAboutPd()
+  div.about-pd with a heading and a paragraph.
+
+createEntityPd(entityName, onNavigate)
+  OptionList.entity-pd with Back and the four action boxes:
+  Add <Entity>, View <Entity>s, Search <Entity>, Edit <Entity>.
+
+createInvoicePd(onNavigate)
+  OptionList.entity-pd.invoice-options with Back, Purchase Invoice, Sale
+  Invoice and View Invoices, matching the Customer/Product option pages.
+  Every option sits in its own div row.
+
+createInvoiceFormPd(type, onNavigate)
+  invoice-pd page with Back, invoice title, Save Invoice, New, Print and an
+  InvoiceSection in form mode for that type. Consumes a queued invoice when
+  View Invoices sent one here.
+
+createInvoiceViewPd(onNavigate)
+  invoice-pd page with Back, View Invoices title and InvoiceSection in view
+  mode. Open queues the invoice and navigates to the matching form page.
+
+AddEntity(entityType, onNavigate)
+  TopBar + AddEntitySection. The Save All button is moved into the top bar.
+
+ViewEntity(entityType, onNavigate)
+  TopBar + ViewEntitySection; data loads asynchronously after mounting.
+
+SearchEntity(entityType, onNavigate)
+  TopBar + SearchSection.
+
+EditEntity(entityType, onNavigate)
+  TopBar + EditEntitySection.
+  EditEntitySection.productList() loads products once for name suggestions.
+  The search box and each product-name field use attachProductSuggestions()
+  (js/nameSuggestions.js): prefix filter, up to 50 rows, mouse and keyboard.
+  Choosing a search suggestion also runs the search.
+
+6. Invoice classes (js/invoice.js)
+----------------------------------
+class InvoiceSection
+  currentId     id of the invoice being edited, null for a new one
+  mode          "sale", "purchase" or "view" for this page
+  invoiceType   type used by the open form
+  headInvoice   HeadInvoice
+  form          div.invoice-form (hidden in View)
+  rowsContainer div.invoice-rows
+  totalBox      TotalBox
+  plusBox       PlusBox
+  saveBtn       SubmitBox("Save Invoice")
+  newBtn        SpecialBox("New")
+  status        p.invoice-status
+  saved         section.invoice-saved (View Invoices list)
+  products      product records used for name suggestions
+  suppliers     supplier records used for purchase-name suggestions
+  setMode(mode)     shows the form or saved list for this page
+  addNewRow()       creates an InvoiceRecord or a PurchaseInvoiceRecord
+  loadProducts()    GET /api/product, then refreshes suggestions and fills
+                    purchase rows for an opened invoice
+  loadSuppliers()   GET /api/supplier for the purchase name box
+  collectInvoice()  skips untouched rows, validates, returns the payload
+  save()            POST /api/invoice, then may save a new supplier and the
+                    purchase rows' products
+  saveNewSupplier() POST /api/supplier when the purchase supplier is new
+  syncPurchaseProducts()
+                    updates existing products and inserts new ones after a
+                    purchase invoice saves
+  reset()           clears the form and currentId
+  loadInvoice(inv)  opens a saved invoice in its type's form
+  loadSaved()       GET /api/invoice and renders the list
+  renderSaved()     table with type, Open and Delete
+  remove(id)        confirms, DELETE, reloads the list
+
+class HeadInvoice
+  top           HeadInvoiceTop
+  bottom        HeadInvoiceBottom
+  element       div.invoice-head-block
+
+class HeadInvoiceTop
+  customerName      input (Customer or Supplier depending on type)
+  customerTelephone input
+  element           div.invoice-top
+  value             { customerName, customerPhone }
+  setType()         changes the placeholder wording
+  enableSupplierSuggestions()  purchase-only supplier name suggestions;
+                    choosing one fills customerTelephone
+  setValue() / clear()
+
+class HeadInvoiceBottom
+  element div.invoice-row.invoice-head
+  Four RawBox: Product, Price, Count, Total.
+  Hidden on the purchase form, where every row labels its own fields.
+
+class PurchaseInvoiceRecord
+  nameInput      product name with prefix suggestions
+  fields         input per key: code, buyPrice, sellPrice, quantity (Stock),
+                 supplier, dollarPrice, expiry, produced
+  totalDisplay   span.price-count
+  element        div.invoice-row.invoice-purchase-row
+  value          { productName, price: buyPrice, quantity: stock }
+  productValue   full product record from the row
+  findProduct(name)          case-insensitive exact product lookup
+  applyProduct(product)      fills every field from a saved product
+  applyExactMatch()          fills the row when an exact name is typed
+  hydrateProductDetails()    fills fields after products load, keeping the
+                             invoice's price and stock
+  update()       total = buyPrice * stock, emits "row-updated"
+
+class InvoiceRecord
+  nameInput, priceInput, countInput, totalDisplay
+  productField   div.invoice-product-field
+  suggestions    div.invoice-suggestions (listbox)
+  element        div.invoice-row
+  value          { productName, price, quantity }
+  setValue()     fills one row from a saved item
+  refreshSuggestions()  shows products whose name starts with the input
+  renderSuggestions()   builds the option buttons
+  setActive()           moves the keyboard-highlighted option
+  chooseProduct()       fills the name and the type's price (sell or buy),
+                        then focuses Count
+  On input, total = price * count, then emits a bubbling "row-updated"
+  event. Arrow keys, Enter, Escape and Tab work while the list is open.
+
+class TotalBox
+  amountDisplay span.total-amount
+  element       div.total-box
+  calculate() sums every .price-count inside the invoice section.
+
+InvoiceSection listens once on rowsContainer for "row-updated" and calls
+totalBox.calculate().
+
+7. Entity pages
+---------------
+AddEntitySection
+  entityType, columns, rowInstances
+  table, tbody, plusBox, submitBtn, result
+  addRow()          creates an EntityRecord and appends its row
+  clearRows()       removes all rows and adds one empty row
+  collectRecords()  skips empty rows, returns record objects
+  submit()          calls the API, shows a result message
+
+EntityRecord
+  columns, inputs
+  element tr with one input per column
+  isEmpty, value
+
+ViewEntitySection
+  init()        loads data, shows loading / empty / error / table
+  renderTable() builds the results table
+  showMessage() replaces the body with a message
+
+SearchSection
+  head   HeadSearch
+  body   div.body-search
+  handleSearch(query)  guards against stale responses with a request id
+  renderResults()      builds the results table
+
+HeadSearch
+  searchInput input[type=search]
+  searchBtn   SpecialBox("Search")
+  Enter in the input also triggers the search
+
+EditEntitySection
+  head, body
+  handleSearch(query)  same stale-response guard
+  field(key, label, type, value) -> { wrapper, input }
+  renderRow(record)    builds an editable row
+  runSave(btn, status, task)  disables the button, shows status
+
+8. Data layer (js/api.js)
+-------------------------
+Functions:
+  getDataBackend(entity)          GET  /api/{entity}
+  searchBackend(entity, query)    GET  /api/{entity}?q=term
+  saveDataBackend(entity, records) POST /api/{entity}
+  getInvoicesBackend()            GET  /api/invoice
+  saveInvoiceBackend(invoice)     POST /api/invoice
+  deleteInvoiceBackend(id)        DELETE /api/invoice/{id}
+
+saveDataBackend accepts one record or an array of records, so Add and Edit
+share the same save path. It inserts records without an id and merges
+records that already have one.
+
+saveInvoiceBackend inserts when invoice.id is 0 and replaces the header and
+items when it is set. An invoice is a nested document, not a flat record.
+
+API_BASE (top of api.js) is http://localhost:8080 by default. Failures are
+turned into readable Error messages, and every request has a 10 s timeout.
+
+8.1 Backend (cmd/editshop/main.go, package server)
+  main        flags, database.Open, server.New, http.Server, shutdown
+  New         /api/ -> apiHandler, / -> staticHandler(app), middleware
+  apiHandler  GET list/search, POST/PUT save, /api/health
+  handleInvoices  GET list/get, POST/PUT save, DELETE invoice
+  decodeRecords accepts a JSON object or a JSON array
+  decodeInvoice accepts one JSON object
+  writeStoreError maps ErrUnknownEntity to 404
+  writeInvoiceError maps ErrInvalidInvoice to 400, ErrInvoiceNotFound to 404
+
+8.2 Storage layer (internal/database, package database)
+  database.go  Record, Store, Open, Close
+  schema.go    column, entitySpec, entities, specFor, migrate
+  seed.go      seed, seedData
+  read.go      List, Search, scanRows, scanRow, likePattern
+  write.go     Save, saveOne, insert, update, getByID
+  values.go    toDBValue, recordID
+  invoice.go   Invoice, InvoiceItem, SaveInvoice, ListInvoices,
+               GetInvoice, DeleteInvoice, adjustProductStock,
+               migrateInvoices
+  *_test.go    database and HTTP handler tests
+
+  entitySpec  table name, column list, numeric/search flags
+  Store       *sql.DB plus a mutex that serialises writes
+  migrate     CREATE TABLE IF NOT EXISTS, then ensureColumn adds
+              quantity to an older products table
+  seed        inserts the sample rows only when a table is empty
+
+Tables:
+  products       id, name, code, buy_price, sell_price, quantity, supplier,
+                 dollar_price, expiry, produced
+  customers      id, name, phone
+  suppliers      id, name, phone
+  invoices       id, type, customer_name, customer_phone, total, created_at
+  invoice_items  id, invoice_id, position, product_name, price, quantity
+
+Records travel as JSON objects with camelCase keys, so the database column
+buy_price is the JSON field buyPrice. Save merges a partial record into the
+existing row, which is what the Edit screen relies on.
+
+Invoice writes adjust products.quantity in the same transaction. A sale
+subtracts its item quantities and a purchase adds them. An update reverses the
+old type's effect and item quantities before applying the new ones, and a
+delete reverses the saved invoice. Invoice items keep a product-name snapshot,
+so a missing product is skipped.
+
+9. Style layer
+--------------
+style.css     CSS variables, global body/input styles, print rules
+header.css    .header, .title, .navigation
+body.css      .body_template, .pd, .pd__inner, .option-list, .option-row,
+              .about-pd
+box.css       .black_box, .special_box, .name_box, .raw_box,
+              .plus_box, .submit-box, .text_box, .entity-header
+pages.css     add table, view table, search, edit layouts
+invoice.css   invoice header, rows, total box
+
+10. Message layer
+-----------------
+SpecialBox / BlackBox click  -> onNavigate(route)
+PlusBox click                -> add a row
+SubmitBox click              -> save
+InvoiceRecord input          -> "row-updated" -> TotalBox.calculate()
+Search input Enter           -> search
+TopBar Back                  -> onNavigate(parent entity)
+Entity PD Back               -> onNavigate("home")

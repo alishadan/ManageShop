@@ -1,0 +1,30 @@
+sequenceDiagram
+    actor Owner as Shop Owner
+    participant UI as AddEntitySection
+    participant API as api.js
+    participant H as apiHandler
+    participant S as Store
+    participant DB as SQLite
+
+    Owner->>UI: fill rows and click "Save All"
+    UI->>UI: collectRecords(), empty rows skipped
+    UI->>API: saveDataBackend("product", records)
+    API->>API: JSON.stringify(records)
+    API->>H: POST /api/product
+    Note over H: withLogging then withCORS then ServeMux
+    H->>H: decodeRecords(), object or array
+    H->>S: Save("product", records)
+    S->>S: mu.Lock() and tx.Begin()
+    loop every record
+        alt record has no id
+            S->>DB: INSERT, AUTOINCREMENT gives the id
+        else record has an id
+            S->>DB: SELECT row, merge supplied fields, UPDATE
+        end
+    end
+    S->>S: tx.Commit()
+    S-->>H: saved []Record
+    H-->>API: 200 { success: true, saved }
+    API-->>UI: parsed JSON
+    UI->>Owner: "Saved N record(s)."
+    UI->>UI: clearRows()

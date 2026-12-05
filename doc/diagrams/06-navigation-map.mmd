@@ -1,0 +1,46 @@
+flowchart LR
+    HOME["HOME"]
+    ABOUT["ABOUT"]
+    INVOICE["INVOICE"]
+
+    HOME --> ABOUT
+    HOME --> INVOICE
+
+    subgraph INV["Invoice"]
+        direction TB
+        I1["Purchase Invoice"]
+        I2["Sale Invoice"]
+        I3["View Invoices"]
+    end
+
+    INVOICE --> I1
+    INVOICE --> I2
+    INVOICE --> I3
+
+    subgraph CUST["Customer"]
+        direction TB
+        C1["Add Customer"]
+        C2["View Customers"]
+        C3["Search Customer"]
+        C4["Edit Customer"]
+    end
+
+    subgraph PROD["Product"]
+        direction TB
+        P1["Add Product"]
+        P2["View Products"]
+        P3["Search Product"]
+        P4["Edit Product"]
+    end
+
+    subgraph SUP["Supplier"]
+        direction TB
+        S1["Add Supplier"]
+        S2["View Suppliers"]
+        S3["Search Supplier"]
+        S4["Edit Supplier"]
+    end
+
+    HOME --> CUST
+    HOME --> PROD
+    HOME --> SUP

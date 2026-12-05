@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EditManageShop - Diagrams</title>
+    <style>
+        :root {
+            --ink: #111;
+            --line: #d5d7d5;
+            --muted: #63676a;
+            --accent: #2e7d32;
+            --surface: #f4f5f4;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 24px;
+            background: #e9eae9;
+            color: var(--ink);
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            font-size: 15px;
+            line-height: 1.45;
+        }
+        header { max-width: 1400px; margin: 0 auto 18px; }
+        h1 { margin: 0 0 4px; font-size: 22px; }
+        header p { margin: 0; color: var(--muted); }
+        main { max-width: 1400px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+        figure.diagram {
+            margin: 0;
+            padding: 14px 16px 18px;
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            overflow: auto;
+        }
+        figcaption {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--line);
+            font-weight: 700;
+        }
+        button.download {
+            padding: 6px 12px;
+            border: 1px solid var(--ink);
+            border-radius: 6px;
+            background: var(--surface);
+            color: var(--ink);
+            font: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        button.download:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+        figure.diagram svg { max-width: 100%; height: auto; }
+        .error { color: #b00020; font-weight: 700; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>EditManageShop - Diagrams</h1>
+        <p>Mermaid sources live next to this file as .mmd. Edit a source, run "node build.mjs", then reload.</p>
+    </header>
+    <main>
+        <figure class="diagram" data-name="01-context-dfd">
+            <figcaption>
+                <span>DFD Level 0 - Context Diagram</span>
+                <button type="button" class="download">Download SVG</button>
+            </figcaption>
+            <pre class="mermaid">flowchart LR
+    OWNER["Shop Owner"]
+    SYSTEM(("EditManageShop"))
+
+    OWNER --&gt;|"invoice lines, customer / product / supplier data, search terms"| SYSTEM
+    SYSTEM --&gt;|"saved records, saved invoices, search results, invoice totals"| OWNER
+</pre>
+        </figure>
+        <figure class="diagram" data-name="02-level1-dfd">
+            <figcaption>
+                <span>DFD Level 1 - Main Processes</span>
+                <button type="button" class="download">Download SVG</button>
+            </figcaption>
+            <pre class="mermaid">flowchart LR
+    OWNER["Shop Owner"]
+
+    P1(("1.0\nManage Invoice"))
+    P2(("2.0\nManage Customers"))
+    P3(("3.0\nManage Products"))
+    P4(("4.0\nManage Suppliers"))
+
+    D1[("D1 Products")]
+    D2[("D2 Customers")]
+    D3[("D3 Suppliers")]
+    D4[("D4 Invoices + Items")]
+
+    OWNER --&gt;|"line items"| P1
+    P1 --&gt;|"row and grand totals"| OWNER
+    P1 &lt;--&gt; D4
+
+    OWNER --&gt;|"customer records, search term"| P2
+    P2 --&gt;|"customer records"| OWNER
+    P2 &lt;--&gt; D2
+
+    OWNER --&gt;|"product records, search term"| P3
+    P3 --&gt;|"product records"| OWNER
+    P3 &lt;--&gt; D1
+
+    OWNER --&gt;|"supplier records, search term"| P4
+    P4 --&gt;|"supplier records"| OWNER
+    P4 &lt;--&gt; D3
+</pre>
+        </figure>
+        <figure class="diagram" data-name="03-use-case">
+            <figcaption>
+                <span>Use Case Diagram</span>
+                <button type="button" class="download">Download SVG</button>
+            </figcaption>
+            <pre class="mermaid">flowchart LR
+    OWNER["Shop Owner"]
+
+    subgraph SYSTEM["EditManageShop"]
+        direction TB
+        I1(["Create sale or purchase invoice"])
+        I2(["Print invoice"])
+        I3(["View, save or reopen invoice"])
+        C1(["Add customer"])
+        C2(["View customers"])
+        C3(["Search customer"])
+        C4(["Edit customer"])
+        P1(["Add product"])
+        P2(["View products"])
+        P3(["Search product"])
+        P4(["Edit product"])
+        S1(["Add supplier"])
+        S2(["View suppliers"])
+        S3(["Search supplier"])
+        S4(["Edit supplier"])
+    end
+
+    OWNER --&gt; I1
+    OWNER --&gt; I2
+    OWNER --&gt; I3
+    OWNER --&gt; C1
+    OWNER --&gt; C2
+    OWNER --&gt; C3
+    OWNER --&gt; C4
+    OWNER --&gt; P1
+    OWNER --&gt; P2
+    OWNER --&gt; P3
+    OWNER --&gt; P4
+    OWNER --&gt; S1
+    OWNER --&gt; S2
+    OWNER --&gt; S3
+    OWNER --&gt; S4
+</pre>
+        </figure>
+        <figure class="diagram" data-name="04-class-diagram">
+            <figcaption>
+                <span>Class Diagram</span>
+                <button type="button" class="download">Download SVG</button>
+            </figcaption>
+            <pre class="mermaid">classDiagram
+    class App {
+        +Header header
+        +Body body
+        +init()
+    }
+    class Header {
+        +string title
+        +Navigation navigation
+    }
+    class Navigation {
+        +BlackBox home
+        +BlackBox about
+    }
+    class Body {
+        +Pd currentPd
+        +show(type)
+    }
+    class Pd {
+        +element
+        +build(type, onNavigate)
+    }
+    class SpecialBox {
+        +string text
+        +callback
+    }
+    class OptionList {
+        +element
+        +OptionList(boxes, extraClassName)
+    }
+    class BlackBox {
+        +string text
+        +callback
+    }
+    class NameBox {
+        +string text
+    }
+    class RawBox {
+        +string text
+    }
+    class PlusBox {
+        +callback
+    }
+    class SubmitBox {
+        +callback
+    }
+    class TextBox {
+        +string data
+    }
+    class TopBar {
+        +NameBox name
+        +SpecialBox backBtn
+    }
+    class AddEntitySection {
+        +string entityType
+        +array columns
+        +addRow()
+        +clearRows()
+        +collectRecords()
+        +submit()
+    }
+    class EntityRecord {
+        +array columns
+        +object inputs
+        +bool isEmpty
+        +object value
+    }
+    class ViewEntitySection {
+        +init()
+        +renderTable()
+    }
+    class SearchSection {
+        +HeadSearch head
+        +handleSearch(query)
+        +renderResults()
+    }
+    class HeadSearch {
+        +input searchInput
+        +SpecialBox searchBtn
+    }
+    class EditEntitySection {
+        +list products
+        +handleSearch(query)
+        +productList()
+        +refreshProducts()
+        +field()
+        +renderRow(record)
+        +runSave()
+    }
+    class InvoiceSection {
+        +HeadInvoice headInvoice
+        +TotalBox totalBox
+        +string mode
+        +string invoiceType
+        +list savedList
+        +list products
+        +list suppliers
+        +setMode(mode)
+        +addNewRow()
+        +loadProducts()
+        +loadSuppliers()
+        +saveInvoice()
+        +saveNewSupplier(invoice)
+        +syncPurchaseProducts()
+        +loadSaved()
+        +deleteSaved(id)
+    }
+    class HeadInvoice {
+        +HeadInvoiceTop top
+        +HeadInvoiceBottom bottom
+    }
+    class InvoiceRecord {
+        +input nameInput
+        +input priceInput
+        +input countInput
+        +span totalDisplay
+        +div suggestions
+        +refreshSuggestions()
+        +chooseProduct(product)
+        +handleNameKeydown(event)
+    }
+    class PurchaseInvoiceRecord {
+        +input nameInput
+        +map fields
+        +span totalDisplay
+        +productValue
+        +applyProduct(product)
+        +applyExactMatch()
+        +hydrateProductDetails()
+        +refreshSuggestions()
+    }
+    class TotalBox {
+        +span amountDisplay
+        +calculate()
+    }
+
+    App *-- Header
+    App *-- Body
+    Header *-- Navigation
+    Navigation --&gt; BlackBox
+    Body --&gt; Pd
+    Pd ..&gt; OptionList
+    OptionList *-- SpecialBox
+    Pd ..&gt; AddEntitySection
+    Pd ..&gt; ViewEntitySection
+    Pd ..&gt; SearchSection
+    Pd ..&gt; EditEntitySection
+    Pd ..&gt; InvoiceSection
+    AddEntitySection *-- EntityRecord
+    AddEntitySection ..&gt; TopBar
+    ViewEntitySection ..&gt; TopBar
+    SearchSection *-- HeadSearch
+    EditEntitySection ..&gt; TopBar
+    InvoiceSection *-- HeadInvoice
+    InvoiceSection *-- InvoiceRecord
+    InvoiceSection *-- PurchaseInvoiceRecord
+    InvoiceSection *-- TotalBox
+</pre>
+        </figure>
+        <figure class="diagram" data-name="05-sequence-add-customer">
+            <figcaption>
+                <span>Sequence - Add Customer</span>
+                <button type="button" class="download">Download SVG</button>
+            </figcaption>
+            <pre class="mermaid">sequenceDiagram
+    actor Owner as Shop Owner
+    participant UI as AddEntitySection
+    participant API as api.js
+    participant DB as store
+
+    Owner-&gt;&gt;UI: fill rows and click "Save All"
+    UI-&gt;&gt;UI: collectRecords() - skip empty rows
+    UI-&gt;&gt;API: saveDataBackend("customer", records)
+    API-&gt;&gt;API: wait 400 ms
+    API-&gt;&gt;DB: insert or update records
+    DB--&gt;&gt;API: saved records
+    API--&gt;&gt;UI: { success: true, saved }
+    UI-&gt;&gt;Owner: "Saved N customer record(s)."
+    UI-&gt;&gt;UI: clearRows()
+</pre>
+        </figure>
+        <figure class="diagram" data-name="06-navigation-map">
+            <figcaption>
+                <span>Screen Navigation Map</span>
+                <button type="button" class="download">Download SVG</button>
+            </figcaption>
+            <pre class="mermaid">flowchart LR
+    HOME["HOME"]
+    ABOUT["ABOUT"]
+    INVOICE["INVOICE"]
+
+    HOME --&gt; ABOUT
+    HOME --&gt; INVOICE
+
+    subgraph INV["Invoice"]
+        direction TB
+        I1["Purchase Invoice"]
+        I2["Sale Invoice"]
+        I3["View Invoices"]
+    end
+
+    INVOICE --&gt; I1
+    INVOICE --&gt; I2
+    INVOICE --&gt; I3
+
+    subgraph CUST["Customer"]
+        direction TB
+        C1["Add Customer"]
+        C2["View Customers"]
+        C3["Search Customer"]
+        C4["Edit Customer"]
+    end
+
+    subgraph PROD["Product"]
+        direction TB
+        P1["Add Product"]
+        P2["View Products"]
+        P3["Search Product"]
+        P4["Edit Product"]
+    end
+
+    subgraph SUP["Supplier"]
+        direction TB
+        S1["Add Supplier"]
+        S2["View Suppliers"]
+        S3["Search Supplier"]
+        S4["Edit Supplier"]
+    end
+
+    HOME --&gt; CUST
+    HOME --&gt; PROD
+    HOME --&gt; SUP
+</pre>
+        </figure>
+        <figure class="diagram" data-name="07-erd">
+            <figcaption>
+                <span>Entity Relationship Diagram</span>
+                <button type="button" class="download">Download SVG</button>
+            </figcaption>
+            <pre class="mermaid">erDiagram
+    PRODUCT {
+        int id PK
+        string name
+        string code
+        number buyPrice
+        number sellPrice
+        number quantity
+        string supplier
+        number dollarPrice
+        date expiry
+        date produced
+    }
+    CUSTOMER {
+        int id PK
+        string name
+        string phone
+    }
+    SUPPLIER {
+        int id PK
+        string name
+        string phone
+    }
+    INVOICE {
+        int id PK
+        string type "sale or purchase"
+        string customerName
+        string customerPhone
+        number total
+        string createdAt
+    }
+    INVOICE_ITEM {
+        int id PK
+        int invoiceId FK
+        int position
+        string productName
+        number price
+        number quantity
+    }
+    PRODUCT }o--o{ SUPPLIER : "supplier name (not enforced)"
+    INVOICE ||--o{ INVOICE_ITEM : "contains"
+</pre>
+        </figure>
+        <figure class="diagram" data-name="08-module-dependencies">
+            <figcaption>
+                <span>Module Dependencies</span>
+                <button type="button" class="download">Download SVG</button>
+            </figcaption>
+            <pre class="mermaid">flowchart TD
+    MAIN["main.js"]
+    BOX["box.js"]
+    PD["pd.js"]
+    ABOUT["aboutPD.js"]
+    ENTITY["entityPd.js"]
+    ADD["AddEntity.js"]
+    VIEW["viewEntity.js"]
+    SEARCH["searchEntity.js"]
+    EDIT["editEntity.js"]
+    INVOICE["invoice.js"]
+    API["api.js"]
+    ENTITIES["entities.js"]
+    CSS["style.css + css/*.css"]
+
+    MAIN --&gt; BOX
+    MAIN --&gt; PD
+    MAIN -.-&gt; CSS
+    PD --&gt; BOX
+    PD --&gt; ABOUT
+    PD --&gt; ENTITY
+    PD --&gt; ADD
+    PD --&gt; VIEW
+    PD --&gt; SEARCH
+    PD --&gt; EDIT
+    PD --&gt; INVOICE
+    ADD --&gt; BOX
+    ADD --&gt; API
+    ADD --&gt; ENTITIES
+    VIEW --&gt; BOX
+    VIEW --&gt; API
+    VIEW --&gt; ENTITIES
+    SEARCH --&gt; BOX
+    SEARCH --&gt; API
+    SEARCH --&gt; ENTITIES
+    EDIT --&gt; BOX
+    EDIT --&gt; API
+    EDIT --&gt; ENTITIES
+    INVOICE --&gt; BOX
+    INVOICE --&gt; API
+    ENTITY --&gt; BOX
+    API --&gt; ENTITIES
+</pre>
+        </figure>
+        <figure class="diagram" data-name="09-backend-request-flow">
+            <figcaption>
+                <span>Backend Request Flow</span>
+                <button type="button" class="download">Download SVG</button>
+            </figcaption>
+            <pre class="mermaid">flowchart TB
+    subgraph BROWSER["Browser - app/"]
+        direction TB
+        PAGE["Page code\nAddEntity.js, viewEntity.js,\nsearchEntity.js, editEntity.js,\ninvoice.js"]
+        APIJS["api.js\ngetDataBackend\nsearchBackend\nsaveDataBackend\ngetInvoicesBackend\nsaveInvoiceBackend\ndeleteInvoiceBackend"]
+        REQ["request()\nfetch + 10 s timeout\nHTTP status turned into Error"]
+        PAGE --&gt;|"calls"| APIJS
+        APIJS --&gt;|"calls"| REQ
+    end
+
+    subgraph SERVER["Go server - internal/server - http://localhost:8080"]
+        direction TB
+        HTTP["http.Server"]
+        LOG["withLogging\nlogs /api/ calls"]
+        CORS["withCORS\nallows other origins"]
+        MUX["http.ServeMux"]
+        API["apiHandler\nentities: GET / POST / PUT\ninvoice: GET / POST / PUT / DELETE"]
+        STORE["Store\nread.go, write.go, invoice.go\nList, Search, Save,\nListInvoices, SaveInvoice"]
+        STATIC["staticHandler\nserves app/"]
+        HTTP --&gt; LOG --&gt; CORS --&gt; MUX
+        MUX --&gt;|"/api/..."| API
+        MUX --&gt;|"/ and assets"| STATIC
+        API --&gt; STORE
+    end
+
+    DB[("SQLite\nshop.db\nproducts, customers, suppliers,\ninvoices, invoice_items")]
+
+    REQ --&gt;|"HTTP request"| HTTP
+    STORE --&gt;|"SQL"| DB
+    DB --&gt;|"rows"| STORE
+    STORE --&gt;|"records"| API
+    API --&gt;|"JSON response"| REQ
+    STATIC -.-&gt;|"serves main.html, js/, css/"| PAGE
+</pre>
+        </figure>
+        <figure class="diagram" data-name="10-api-contract">
+            <figcaption>
+                <span>API Contract - JS Functions to Endpoints</span>
+                <button type="button" class="download">Download SVG</button>
+            </figcaption>
+            <pre class="mermaid">flowchart LR
+    subgraph JS["app/js/api.js"]
+        direction TB
+        G["getDataBackend(entity)"]
+        S["searchBackend(entity, term)"]
+        W["saveDataBackend(entity, records)"]
+        GI["getInvoicesBackend()"]
+        WI["saveInvoiceBackend(invoice)"]
+        DI["deleteInvoiceBackend(id)"]
+        REQ["request(path, options)\nadds timeout and error mapping"]
+        G --&gt; REQ
+        S --&gt; REQ
+        W --&gt; REQ
+        GI --&gt; REQ
+        WI --&gt; REQ
+        DI --&gt; REQ
+    end
+
+    subgraph API["Go API - internal/server"]
+        direction TB
+        E1["GET /api/{entity}"]
+        E2["GET /api/{entity}?q=term"]
+        E3["POST or PUT /api/{entity}\none record or an array"]
+        E4["GET /api/health"]
+        E5["GET /api/invoice"]
+        E6["GET /api/invoice/{id}"]
+        E7["POST or PUT /api/invoice[/{id}]"]
+        E8["DELETE /api/invoice/{id}"]
+        MUX["apiHandler\nentities: product, customer, supplier\nplus /api/invoice"]
+        E1 --&gt; MUX
+        E2 --&gt; MUX
+        E3 --&gt; MUX
+        E4 --&gt; MUX
+        E5 --&gt; MUX
+        E6 --&gt; MUX
+        E7 --&gt; MUX
+        E8 --&gt; MUX
+    end
+
+    subgraph RESP["JSON responses"]
+        direction TB
+        R1["200\n[ record, ... ]"]
+        R2["200\n[ record, ... ]"]
+        R3["200\n{ success: true, saved: [...] }"]
+        R4["200\n{ status: ok }"]
+        R5["200\n[ invoice, ... ] or invoice"]
+        R6["200\n{ success: true, invoice: {...} }"]
+        R7["200\n{ success: true }"]
+        ERR["error responses\n400 invalid JSON or invoice\n404 unknown entity or invoice\n405 method not allowed\n413 body over 1 MiB\n500 database error\n{ error: message }"]
+    end
+
+    REQ --&gt;|"GET"| E1
+    REQ --&gt;|"GET"| E2
+    REQ --&gt;|"POST"| E3
+    REQ --&gt;|"GET"| E5
+    REQ --&gt;|"GET"| E6
+    REQ --&gt;|"POST"| E7
+    REQ --&gt;|"DELETE"| E8
+    E1 --&gt; R1
+    E2 --&gt; R2
+    E3 --&gt; R3
+    E4 --&gt; R4
+    E5 --&gt; R5
+    E6 --&gt; R5
+    E7 --&gt; R6
+    E8 --&gt; R7
+    MUX -.-&gt;|"failure path"| ERR
+</pre>
+        </figure>
+        <figure class="diagram" data-name="11-database-functions">
+            <figcaption>
+                <span>Storage Layer - Function Map</span>
+                <button type="button" class="download">Download SVG</button>
+            </figcaption>
+            <pre class="mermaid">flowchart TD
+    subgraph START["Open(path) at startup"]
+        direction TB
+        O1["sql.Open sqlite\nshop.db + pragmas"]
+        O2["SetMaxOpenConns(1)\nSQLite has one writer"]
+        O3["Ping"]
+        O4["migrate()\nCREATE TABLE IF NOT EXISTS"]
+        O5["seed()\ninsert samples only when\na table is empty"]
+        O1 --&gt; O2 --&gt; O3 --&gt; O4 --&gt; O5
+    end
+
+    subgraph READ["Read path"]
+        direction TB
+        L["List(entity)"]
+        S["Search(entity, term)"]
+        LQ["SELECT id, cols FROM table\nORDER BY id"]
+        SQ["WHERE name / code / phone / supplier\nLIKE ? ESCAPE wildcards"]
+        SCAN["scanRows -&gt; scanRow\nSQL values to JSON keys"]
+        L --&gt; LQ --&gt; SCAN
+        S --&gt;|"empty term"| LQ
+        S --&gt;|"term"| SQ --&gt; SCAN
+    end
+
+    subgraph WRITE["Save(entity, records)"]
+        direction TB
+        W1["specFor(entity)\nunknown -&gt; ErrUnknownEntity"]
+        W2["mutex.Lock\none save at a time"]
+        W3["BEGIN transaction"]
+        W4["saveOne for each record"]
+        W5["COMMIT"]
+        W1 --&gt; W2 --&gt; W3 --&gt; W4 --&gt; W5
+        W4 -.-&gt;|"error"| W6["ROLLBACK"]
+    end
+
+    subgraph ONE["saveOne(record)"]
+        direction TB
+        C1["recordID()\npositive id?"]
+        C2["INSERT\nAUTOINCREMENT gives new id"]
+        C3["SELECT existing row"]
+        C4["merge only supplied fields\nUPDATE"]
+        C5["INSERT with that id"]
+        C1 --&gt;|"no"| C2
+        C1 --&gt;|"yes"| C3
+        C3 --&gt;|"found"| C4
+        C3 --&gt;|"not found"| C5
+    end
+
+    subgraph INV["Invoice functions (invoice.go)"]
+        direction TB
+        I1["ListInvoices()\nheaders newest first"]
+        I2["GetInvoice(id)"]
+        I3["SaveInvoice(invoice)\nvalidate type + total,\nadjust stock by type, transaction"]
+        I4["DeleteInvoice(id)\nreverse stock effect, transaction"]
+        I5["attachInvoiceItems()\none query for all items"]
+        I6["adjustProductStock()\nrestore old, subtract new"]
+        I1 --&gt; I5
+        I2 --&gt; I5
+        I3 --&gt; I2
+        I3 --&gt; I6
+        I4 --&gt; I6
+    end
+
+    V["toDBValue(column, value)\nnumber to REAL, text to TEXT,\nnull to NULL"]
+    R["[]Record / Invoice\nencoded as JSON"]
+
+    O5 --&gt; L
+    O5 --&gt; S
+    O5 --&gt; W1
+    W4 --&gt; C1
+    ONE --&gt; V
+    V --&gt; R
+    SCAN --&gt; R
+    W5 --&gt; R
+    I1 --&gt; R
+    I2 --&gt; R
+    I3 --&gt; R
+</pre>
+        </figure>
+        <figure class="diagram" data-name="12-sequence-save">
+            <figcaption>
+                <span>Sequence - Save Records</span>
+                <button type="button" class="download">Download SVG</button>
+            </figcaption>
+            <pre class="mermaid">sequenceDiagram
+    actor Owner as Shop Owner
+    participant UI as AddEntitySection
+    participant API as api.js
+    participant H as apiHandler
+    participant S as Store
+    participant DB as SQLite
+
+    Owner-&gt;&gt;UI: fill rows and click "Save All"
+    UI-&gt;&gt;UI: collectRecords(), empty rows skipped
+    UI-&gt;&gt;API: saveDataBackend("product", records)
+    API-&gt;&gt;API: JSON.stringify(records)
+    API-&gt;&gt;H: POST /api/product
+    Note over H: withLogging then withCORS then ServeMux
+    H-&gt;&gt;H: decodeRecords(), object or array
+    H-&gt;&gt;S: Save("product", records)
+    S-&gt;&gt;S: mu.Lock() and tx.Begin()
+    loop every record
+        alt record has no id
+            S-&gt;&gt;DB: INSERT, AUTOINCREMENT gives the id
+        else record has an id
+            S-&gt;&gt;DB: SELECT row, merge supplied fields, UPDATE
+        end
+    end
+    S-&gt;&gt;S: tx.Commit()
+    S--&gt;&gt;H: saved []Record
+    H--&gt;&gt;API: 200 { success: true, saved }
+    API--&gt;&gt;UI: parsed JSON
+    UI-&gt;&gt;Owner: "Saved N record(s)."
+    UI-&gt;&gt;UI: clearRows()
+</pre>
+        </figure>
+        <figure class="diagram" data-name="13-sequence-search">
+            <figcaption>
+                <span>Sequence - Search Records</span>
+                <button type="button" class="download">Download SVG</button>
+            </figcaption>
+            <pre class="mermaid">sequenceDiagram
+    actor Owner as Shop Owner
+    participant UI as SearchSection
+    participant API as api.js
+    participant H as apiHandler
+    participant S as Store
+    participant DB as SQLite
+
+    Owner-&gt;&gt;UI: type a term, click Search or press Enter
+    UI-&gt;&gt;UI: requestId = ++this._requestId
+    UI-&gt;&gt;API: searchBackend(entity, term)
+    API-&gt;&gt;H: GET /api/{entity}?q=term
+    H-&gt;&gt;S: Search(entity, term)
+    alt term is empty
+        S-&gt;&gt;DB: SELECT all ORDER BY id
+    else term has text
+        S-&gt;&gt;DB: WHERE name / code / phone / supplier LIKE term
+    end
+    DB--&gt;&gt;S: rows
+    S--&gt;&gt;H: []Record
+    H--&gt;&gt;API: 200 JSON array
+    API--&gt;&gt;UI: records
+    alt requestId is stale
+        UI-&gt;&gt;UI: ignore, a newer search won
+    else requestId is current
+        UI-&gt;&gt;Owner: render results table
+    end
+    Note over UI,API: network failure, 4xx or 5xx -&gt; error message
+</pre>
+        </figure>
+        <figure class="diagram" data-name="14-schema-mapping">
+            <figcaption>
+                <span>Database Schema and JSON Mapping</span>
+                <button type="button" class="download">Download SVG</button>
+            </figcaption>
+            <pre class="mermaid">erDiagram
+    PRODUCTS {
+        int id PK "JSON id"
+        text name "JSON name"
+        text code "JSON code"
+        real buy_price "JSON buyPrice"
+        real sell_price "JSON sellPrice"
+        real quantity "JSON quantity, stock"
+        text supplier "JSON supplier, a name string"
+        real dollar_price "JSON dollarPrice"
+        text expiry "JSON expiry, YYYY-MM-DD"
+        text produced "JSON produced, YYYY-MM-DD"
+    }
+    CUSTOMERS {
+        int id PK "JSON id"
+        text name "JSON name"
+        text phone "JSON phone"
+    }
+    SUPPLIERS {
+        int id PK "JSON id"
+        text name "JSON name"
+        text phone "JSON phone"
+    }
+    INVOICES {
+        int id PK "JSON id"
+        text type "JSON type, sale or purchase"
+        text customer_name "JSON customerName"
+        text customer_phone "JSON customerPhone"
+        real total "computed by the server"
+        text created_at "JSON createdAt, RFC3339"
+    }
+    INVOICE_ITEMS {
+        int id PK "internal"
+        int invoice_id FK "invoices.id"
+        int position "display order"
+        text product_name "JSON productName"
+        real price "JSON price, snapshot"
+        real quantity "JSON quantity"
+    }
+    PRODUCTS }o--o{ SUPPLIERS : "supplier name, not a foreign key"
+    INVOICES ||--o{ INVOICE_ITEMS : "items"
+</pre>
+        </figure>
+        <figure class="diagram" data-name="15-invoice-save">
+            <figcaption>
+                <span>Sequence - Save Invoice</span>
+                <button type="button" class="download">Download SVG</button>
+            </figcaption>
+            <pre class="mermaid">sequenceDiagram
+    participant PAGE as invoice.js
+    participant API as api.js
+    participant HTTP as Go apiHandler
+    participant DB as Store
+    participant SQL as SQLite
+
+    PAGE-&gt;&gt;PAGE: collectInvoice() skips empty rows, validates, adds type
+    PAGE-&gt;&gt;API: saveInvoiceBackend(invoice)
+    API-&gt;&gt;HTTP: POST /api/invoice (JSON)
+    HTTP-&gt;&gt;HTTP: decodeInvoice()
+    HTTP-&gt;&gt;DB: SaveInvoice(invoice)
+    DB-&gt;&gt;DB: validateInvoice(), invoiceTotal()
+    DB-&gt;&gt;SQL: BEGIN
+    alt id is 0 (new invoice)
+        DB-&gt;&gt;SQL: INSERT invoices (type, party, total)
+    else id is set (existing invoice)
+        DB-&gt;&gt;SQL: SELECT old type + invoice_items
+        DB-&gt;&gt;SQL: UPDATE invoices (type, party, total)
+        DB-&gt;&gt;SQL: DELETE invoice_items
+        DB-&gt;&gt;SQL: reverse old stock effect
+    end
+    alt type is purchase
+        DB-&gt;&gt;SQL: products.quantity += new item quantities
+    else type is sale
+        DB-&gt;&gt;SQL: products.quantity -= new item quantities
+    end
+    DB-&gt;&gt;SQL: INSERT invoice_items (one per row)
+    DB-&gt;&gt;SQL: COMMIT
+    DB-&gt;&gt;SQL: SELECT invoice + items
+    SQL--&gt;&gt;DB: stored invoice
+    DB--&gt;&gt;HTTP: Invoice
+    HTTP--&gt;&gt;API: 200 { success, invoice }
+    API--&gt;&gt;PAGE: saved invoice
+    opt purchase invoice with a new supplier name
+        PAGE-&gt;&gt;API: saveDataBackend('supplier', { name, phone })
+        API-&gt;&gt;HTTP: POST /api/supplier
+        HTTP-&gt;&gt;DB: Save supplier
+        DB--&gt;&gt;HTTP: saved supplier
+        HTTP--&gt;&gt;API: 200 { success, saved }
+        API--&gt;&gt;PAGE: saved supplier
+    end
+    opt purchase invoice with product rows
+        PAGE-&gt;&gt;API: getDataBackend('product')
+        API-&gt;&gt;HTTP: GET /api/product
+        HTTP-&gt;&gt;DB: List products
+        DB--&gt;&gt;HTTP: products
+        HTTP--&gt;&gt;API: 200 [products]
+        API--&gt;&gt;PAGE: current products
+        loop each row
+            alt product name exists
+                PAGE-&gt;&gt;API: saveDataBackend('product', row + id + reloaded stock)
+                API-&gt;&gt;HTTP: POST /api/product (record with id)
+            else product name is new
+                PAGE-&gt;&gt;API: saveDataBackend('product', row + stock)
+                API-&gt;&gt;HTTP: POST /api/product (new record)
+            end
+            HTTP-&gt;&gt;DB: Save product
+            DB--&gt;&gt;HTTP: saved product
+            HTTP--&gt;&gt;API: 200 { success, saved }
+        end
+    end
+    PAGE-&gt;&gt;PAGE: remember type + id, show status, reload products
+</pre>
+        </figure>
+    </main>
+
+    <script src="vendor/mermaid.min.js"></script>
+    <script>
+        const params = new URLSearchParams(location.search);
+
+        function serialize(svg) {
+            const clone = svg.cloneNode(true);
+            clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+            clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink');
+            return '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(clone);
+        }
+
+        function download(figure) {
+            const svg = figure.querySelector('svg');
+            if (!svg) return;
+
+            const blob = new Blob([serialize(svg)], { type: 'image/svg+xml' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = figure.dataset.name + '.svg';
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+        }
+
+        (async () => {
+            const errors = [];
+
+            try {
+                mermaid.initialize({
+                    startOnLoad: false,
+                    theme: 'default',
+                    htmlLabels: false,
+                    flowchart: { htmlLabels: false },
+                    class: { htmlLabels: false },
+                    sequence: { useMaxWidth: true },
+                    er: { useMaxWidth: true }
+                });
+
+                for (const node of document.querySelectorAll('pre.mermaid')) {
+                    try {
+                        await mermaid.run({ nodes: [node] });
+                    } catch (error) {
+                        errors.push(node.textContent.trim().split('\n')[0] + ': ' + error.message);
+                        node.classList.add('error');
+                        node.textContent = 'ERROR: ' + error.message;
+                    }
+                }
+
+                for (const figure of document.querySelectorAll('figure.diagram')) {
+                    const svg = figure.querySelector('svg');
+                    if (!svg) continue;
+
+                    const box = svg.viewBox.baseVal;
+                    if (box && box.width) {
+                        svg.setAttribute('width', box.width);
+                        svg.setAttribute('height', box.height);
+                    }
+                    svg.removeAttribute('style');
+
+                    figure.querySelector('.download').addEventListener('click', () => download(figure));
+                }
+
+                window.__errors = errors;
+                window.__rendered = true;
+
+                if (params.has('save')) {
+                    const results = [];
+                    for (const figure of document.querySelectorAll('figure.diagram')) {
+                        const svg = figure.querySelector('svg');
+                        if (!svg) {
+                            results.push(figure.dataset.name + ':missing');
+                            continue;
+                        }
+
+                        const response = await fetch('/save?name=' + encodeURIComponent(figure.dataset.name), {
+                            method: 'POST',
+                            body: serialize(svg)
+                        });
+                        results.push(figure.dataset.name + ':' + response.status);
+                    }
+                    window.__saved = results.join(' ');
+                }
+            } catch (error) {
+                window.__errors = [String(error)];
+                window.__rendered = true;
+                console.error(error);
+            }
+        })();
+    </script>
+</body>
+</html>
