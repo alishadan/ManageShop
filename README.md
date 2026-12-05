@@ -1,4 +1,13 @@
+<<<<<<< HEAD
 # EditManageShop
+=======
+MANAGE SHOP
+
+[![Version](https://img.shields.io/badge/version-1.0.0-blue)](version)
+[![License](https://img.shields.io/badge/license-MIT-green)](license)
+
+MANAGE SHOP is a software that written in C language. whit this software you can easily manage a shop. you can enter customers, suppliers, products and give an invoice to a customer.
+>>>>>>> 2a7222330fb9f536818af87d7de2714f24ec741d
 
 A small shop manager for products, customers, suppliers and invoices.
 The frontend is plain HTML, CSS and JavaScript; the backend is Go with SQLite.
@@ -10,7 +19,13 @@ The frontend is plain HTML, CSS and JavaScript; the backend is Go with SQLite.
 
 ## Run
 
+<<<<<<< HEAD
 From the project root:
+=======
+- 🚀 **speed** - the software writen in c can easily run and work
+- ⚡ **manage** - enter, edit and view customers, products and suppliers
+- 📊 **invoice** - produce an invoice 
+>>>>>>> 2a7222330fb9f536818af87d7de2714f24ec741d
 
 ```powershell
 go run ./cmd/editshop
@@ -39,6 +54,7 @@ go build -o editshop.exe ./cmd/editshop
 
 ## Test
 
+<<<<<<< HEAD
 ```powershell
 go test ./...
 ```
@@ -56,6 +72,25 @@ doc/                 design notes, diagrams and the backend guide
 ```
 
 ## API
+=======
+# Run the program
+./build/app
+```
+---
+### 📸 Screenshots
+![Main application window](./images/main.png)
+Figure 1: Main application window
+
+![Dashboard view](./images/invoice.png)
+*Figure 2: invoice view*
+
+---
+### 📝 Changelog
+
+v1.0.0 (2026-07-06)
+
+🎉 Initial release
+>>>>>>> 2a7222330fb9f536818af87d7de2714f24ec741d
 
 | Method | Path | Purpose |
 |---|---|---|
@@ -74,6 +109,7 @@ doc/                 design notes, diagrams and the backend guide
 Unknown entities or invoices return `404`; invalid or oversized bodies return
 `400` or `413`.
 
+<<<<<<< HEAD
 An invoice body looks like this:
 
 ```json
@@ -137,3 +173,23 @@ the stock and invoice-type columns automatically; an old invoice is a sale.
 - `doc/description.txt` — feature and file overview
 - `doc/design.txt` — layer and module design
 - `doc/diagrams/` — Mermaid sources and rendered SVGs
+=======
+---
+### 🤝 Contributing
+We welcome contributions! Please follow these steps:
+1. Fork the repository
+2. Create a branch: git checkout -b feature/amazing-feature
+3. Commit changes: git commit -m 'Add amazing feature'
+4. Push to branch: git push origin feature/amazing-feature
+5. Open a Pull Request
+
+### 📄 License
+This project is licensed under the MIT License - see the LICENSE file for details.
+
+### 📧 Contact
+📧 Email: alishadan84@gmail.com
+
+💼 LinkedIn: ali-shadan-48359152/
+
+=======
+>>>>>>> 2a7222330fb9f536818af87d7de2714f24ec741d
