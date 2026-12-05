@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Build output
 *.exe
 editshop
@@ -11,7 +10,3 @@ editshop
 # Editor and OS noise
 .DS_Store
 Thumbs.db
-=======
-# Build directories
-build/
->>>>>>> 2a7222330fb9f536818af87d7de2714f24ec741d
