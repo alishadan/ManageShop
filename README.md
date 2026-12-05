@@ -1,4 +1,4 @@
-# EditManageShop
+# ManageShop
 
 A small shop manager for products, customers, suppliers and invoices.
 The frontend is plain HTML, CSS and JavaScript; the backend is Go with SQLite.
