@@ -2,17 +2,18 @@ package server
 
 // JSON API handler.
 //
-//	GET  /api/health          -> {"status":"ok"}
-//	GET  /api/{entity}        -> [record, ...]
-//	GET  /api/{entity}?q=term -> [record, ...] filtered by term
-//	POST /api/{entity}        -> {"success":true,"saved":[...]}
-//	                             body: one record or an array of records
+//	GET    /api/health          -> {"status":"ok"}
+//	GET    /api/{entity}        -> [record, ...]
+//	GET    /api/{entity}?q=term -> [record, ...] filtered by term
+//	POST   /api/{entity}        -> {"success":true,"saved":[...]}
+//	DELETE /api/{entity}/{id}   -> {"success":true}
 //
 // entity is product, customer or supplier.
 
 import (
 	"errors"
 	"net/http"
+	"strconv"
 	"strings"
 
 	"editmanageshop/internal/database"
@@ -44,6 +45,11 @@ func (h *apiHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 	if entity == "invoice" || strings.HasPrefix(entity, "invoice/") {
 		h.handleInvoices(w, r, entity)
+		return
+	}
+
+	if r.Method == http.MethodDelete {
+		h.handleDelete(w, path)
 		return
 	}
 
@@ -101,4 +107,33 @@ func (h *apiHandler) handleSave(w http.ResponseWriter, r *http.Request, entity s
 		"success": true,
 		"saved":   saved,
 	})
+}
+
+// handleDelete removes one product, customer or supplier. The id is part of
+// the path, matching DELETE /api/invoice/{id}.
+func (h *apiHandler) handleDelete(w http.ResponseWriter, path string) {
+	parts := strings.Split(strings.Trim(path, "/"), "/")
+	if len(parts) != 2 {
+		w.Header().Set("Allow", "GET, POST, PUT, OPTIONS")
+		writeError(w, http.StatusMethodNotAllowed, "method not allowed")
+		return
+	}
+
+	id, err := strconv.ParseInt(parts[1], 10, 64)
+	if err != nil || id <= 0 {
+		writeError(w, http.StatusNotFound, "record not found")
+		return
+	}
+
+	deleted, err := h.store.Delete(parts[0], id)
+	if err != nil {
+		writeStoreError(w, err)
+		return
+	}
+	if !deleted {
+		writeError(w, http.StatusNotFound, "record not found")
+		return
+	}
+
+	writeJSON(w, http.StatusOK, map[string]any{"success": true})
 }

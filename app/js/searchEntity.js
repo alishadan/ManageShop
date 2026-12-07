@@ -1,18 +1,21 @@
 import { SpecialBox, TopBar } from './box.js';
 import { searchBackend } from './api.js';
 import { searchFieldsFor } from './entities.js';
+import { t } from './i18n.js';
 
 export class HeadSearch {
     constructor(entityName, onSearchTriggered) {
         this.element = document.createElement('div');
         this.element.className = 'head-search';
 
+        const entity = t(`entity.${entityName}`);
+
         this.searchInput = document.createElement('input');
         this.searchInput.type = 'search';
-        this.searchInput.placeholder = `Search ${entityName} by name…`;
-        this.searchInput.setAttribute('aria-label', `Search ${entityName}`);
+        this.searchInput.placeholder = t('search.placeholder', { entity });
+        this.searchInput.setAttribute('aria-label', t('search.aria', { entity }));
 
-        this.searchBtn = new SpecialBox('Search', () => {
+        this.searchBtn = new SpecialBox(t('common.search'), () => {
             onSearchTriggered(this.searchInput.value);
         });
 
@@ -38,7 +41,7 @@ export class SearchSection {
         this.body.className = 'body-search';
 
         this.element.append(this.head.element, this.body);
-        this.showMessage('Enter a name and press Search.');
+        this.showMessage(t('search.hint'));
     }
 
     showMessage(text, isError = false) {
@@ -51,19 +54,21 @@ export class SearchSection {
     async handleSearch(query) {
         const term = String(query ?? '').trim();
         if (!term) {
-            this.showMessage('Please enter a search term.', true);
+            this.showMessage(t('common.enterTerm'), true);
             return;
         }
 
         const requestId = ++this._requestId;
-        this.showMessage('Searching…');
+        this.showMessage(t('common.searching'));
 
         try {
             const data = await searchBackend(this.entityName, term);
             if (requestId !== this._requestId) return; // a newer search won
 
             if (!Array.isArray(data) || data.length === 0) {
-                this.showMessage(`No ${this.entityName} found for "${term}".`);
+                this.showMessage(
+                    t('search.noResults', { entity: t(`entity.${this.entityName}`), term })
+                );
                 return;
             }
 
@@ -71,7 +76,7 @@ export class SearchSection {
         } catch (err) {
             if (requestId !== this._requestId) return;
             console.error(err);
-            this.showMessage(err.message || 'Error fetching results. Please try again.', true);
+            this.showMessage(err.message || t('common.fetchFailed'), true);
         }
     }
 
@@ -86,7 +91,7 @@ export class SearchSection {
         for (const column of columns) {
             const th = document.createElement('th');
             th.scope = 'col';
-            th.textContent = column.labels.search;
+            th.textContent = t(column.labels.search);
             headRow.appendChild(th);
         }
         thead.appendChild(headRow);
@@ -112,7 +117,7 @@ export function SearchEntity(entityType, onNavigate) {
     const searchEntityPd = document.createElement('div');
     searchEntityPd.className = 'search-entity-pd';
 
-    const topBar = new TopBar('Search', entityType, onNavigate);
+    const topBar = new TopBar('search', entityType, onNavigate);
     const section = new SearchSection(entityType);
 
     searchEntityPd.append(topBar.element, section.element);

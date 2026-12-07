@@ -2,6 +2,10 @@ import { RawBox, SpecialBox, SubmitBox, TopBar } from './box.js';
 import { getDataBackend, searchBackend, saveDataBackend } from './api.js';
 import { fieldsFor } from './entities.js';
 import { attachProductSuggestions } from './nameSuggestions.js';
+import { takeQueuedRecord } from './recordQueue.js';
+import { t } from './i18n.js';
+
+const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
 const toInputValue = (type, value) => {
     if (value == null) return '';
@@ -24,7 +28,7 @@ const toNumber = (raw) => {
 };
 
 export class EditEntitySection {
-    constructor(entityName) {
+    constructor(entityName, record = null) {
         this.entityName = entityName;
         this._requestId = 0;
         this.products = [];
@@ -38,18 +42,37 @@ export class EditEntitySection {
         this.head = document.createElement('div');
         this.head.className = 'edit-head';
 
+        this.body = document.createElement('div');
+        this.body.className = 'body-edit';
+
+        this.element.append(this.head, this.body);
+
+        // Opened from the View list: edit exactly that record, like an invoice
+        // opened from View Invoices. The search head stays as a fallback for a
+        // direct visit to the Edit route.
+        if (record) {
+            this.head.hidden = true;
+            this.body.replaceChildren(this.renderRow(record));
+            return;
+        }
+
+        this.buildSearchHead();
+        this.showMessage(t('edit.hint'));
+    }
+
+    buildSearchHead() {
         const searchInput = document.createElement('input');
         searchInput.type = 'search';
         searchInput.name = 'query';
-        searchInput.placeholder = `Search ${entityName} to edit…`;
-        searchInput.setAttribute('aria-label', `Search ${entityName}`);
+        searchInput.placeholder = t('edit.placeholder', { entity: t(`entity.${this.entityName}`) });
+        searchInput.setAttribute('aria-label', t('edit.aria', { entity: t(`entity.${this.entityName}`) }));
 
-        const searchButton = new SpecialBox('Search', () => {
+        const searchButton = new SpecialBox(t('common.search'), () => {
             this.handleSearch(searchInput.value);
         });
 
         this.head.append(
-            new RawBox('name').element,
+            new RawBox(t('edit.fieldLabel')).element,
             searchInput,
             searchButton.element
         );
@@ -67,12 +90,6 @@ export class EditEntitySection {
         searchInput.addEventListener('keydown', (event) => {
             if (event.key === 'Enter') this.handleSearch(searchInput.value);
         });
-
-        this.body = document.createElement('div');
-        this.body.className = 'body-edit';
-
-        this.element.append(this.head, this.body);
-        this.showMessage('Search for a record to edit.');
     }
 
     // Products are loaded once, the first time a name box asks for them, and
@@ -118,19 +135,21 @@ export class EditEntitySection {
 
         const term = String(query ?? '').trim();
         if (!term) {
-            this.showMessage('Please enter a search term.', true);
+            this.showMessage(t('common.enterTerm'), true);
             return;
         }
 
         const requestId = ++this._requestId;
-        this.showMessage('Searching…');
+        this.showMessage(t('common.searching'));
 
         try {
             const data = await searchBackend(this.entityName, term);
             if (requestId !== this._requestId) return; // a newer search won
 
             if (!Array.isArray(data) || data.length === 0) {
-                this.showMessage(`No ${this.entityName} found for "${term}".`);
+                this.showMessage(
+                    t('edit.noResults', { entity: t(`entity.${this.entityName}`), term })
+                );
                 return;
             }
 
@@ -140,7 +159,7 @@ export class EditEntitySection {
         } catch (err) {
             if (requestId !== this._requestId) return;
             console.error(err);
-            this.showMessage(err.message || 'Error fetching results. Please try again.', true);
+            this.showMessage(err.message || t('common.fetchFailed'), true);
         }
     }
 
@@ -171,16 +190,16 @@ export class EditEntitySection {
 
     async runSave(saveBtn, status, task) {
         saveBtn.element.disabled = true;
-        status.textContent = 'Saving…';
+        status.textContent = t('common.saving');
         status.classList.remove('edit-status--error');
 
         try {
             await task();
             if (this.entityName === 'product') this.refreshProducts();
-            status.textContent = 'Saved.';
+            status.textContent = t('common.saved');
         } catch (err) {
             console.error(err);
-            status.textContent = err.message || 'Save failed.';
+            status.textContent = err.message || t('common.saveFailed');
             status.classList.add('edit-status--error');
         } finally {
             saveBtn.element.disabled = false;
@@ -196,7 +215,7 @@ export class EditEntitySection {
 
         const controls = fieldsFor(this.entityName).map((field) => ({
             ...field,
-            ...this.field(field.key, field.labels.edit, field.type, record[field.key], {
+            ...this.field(field.key, t(field.labels.edit), field.type, record[field.key], {
                 productNames: this.entityName === 'product' && field.key === 'name',
             }),
         }));
@@ -205,7 +224,7 @@ export class EditEntitySection {
             row.append(control.wrapper);
         }
 
-        const save = new SubmitBox('Save', () => {
+        const save = new SubmitBox(t('common.save'), () => {
             const payload = { id: record.id };
             for (const control of controls) {
                 payload[control.key] =
@@ -225,8 +244,13 @@ export function EditEntity(entityType, onNavigate) {
     const editEntityPd = document.createElement('div');
     editEntityPd.className = 'edit-entity-pd';
 
-    const topBar = new TopBar('Edit', entityType, onNavigate);
-    const section = new EditEntitySection(entityType);
+    // The View list queues the record it wants to edit. Back then returns to
+    // that list instead of the entity menu.
+    const record = takeQueuedRecord(entityType);
+    const backRoute = record ? `View${capitalize(entityType)}Pd` : '';
+
+    const topBar = new TopBar('edit', entityType, onNavigate, backRoute);
+    const section = new EditEntitySection(entityType, record);
 
     editEntityPd.append(topBar.element, section.element);
     return editEntityPd;

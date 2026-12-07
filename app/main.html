@@ -4,11 +4,24 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>NGARSH CALCULATOR</title>
+  <script>
+    // Apply the saved language before the first paint so a Persian (RTL) page
+    // does not flash in left-to-right. js/i18n.js re-applies the same values.
+    try {
+      const stored = localStorage.getItem('editshop.language');
+      const known = stored === 'en' || stored === 'fa';
+      const persian = known ? stored === 'fa' : /^fa\b/i.test(navigator.language || '');
+      document.documentElement.lang = persian ? 'fa' : 'en';
+      document.documentElement.dir = persian ? 'rtl' : 'ltr';
+    } catch (error) {
+      // Storage can be unavailable; the default English layout still works.
+    }
+  </script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div id="app"></div>
-  <noscript>This app needs JavaScript to run.</noscript>
+  <noscript>This app needs JavaScript to run. / این برنامه برای اجرا به جاوااسکریپت نیاز دارد.</noscript>
   <script type="module" src="main.js"></script>
 </body>
 </html>

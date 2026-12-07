@@ -1,0 +1,33 @@
+/* Right-to-left and Persian typography adjustments. */
+
+html[lang="fa"] body {
+    font-family: "Vazirmatn", "Segoe UI", Tahoma, "Noto Naskh Arabic", "Iranian Sans", sans-serif;
+    line-height: 1.7;
+}
+
+/* Persian has no letter case and reads badly with tracking applied. */
+html[lang="fa"] :is(
+    .title,
+    .black_box,
+    .name_box,
+    .special_box,
+    .raw_box,
+    .add-table th,
+    .view-table th,
+    .edit-field > span,
+    .invoice-field-label,
+    .invoice-saved-table th,
+    .invoice-type,
+    .settings-heading
+) {
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+/* Numbers, phone numbers and dates stay left-to-right inside RTL text. */
+[dir="rtl"] input[type="number"],
+[dir="rtl"] input[type="tel"],
+[dir="rtl"] input[type="date"] {
+    direction: ltr;
+    text-align: right;
+}

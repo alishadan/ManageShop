@@ -5,6 +5,8 @@
 // with the mouse, the arrow keys, Enter and Escape. Lookups are local: the
 // caller supplies the product records, so typing never calls the API.
 
+import { t } from './i18n.js';
+
 let nextListId = 0;
 
 const MAX_RESULTS = 50;
@@ -14,7 +16,7 @@ export function attachProductSuggestions(input, options = {}) {
         getProducts = () => [],
         onChoose = null,
         getMeta = null,
-        listLabel = 'Product suggestions',
+        listLabel = t('suggest.productList'),
     } = options;
 
     const listId = `product-name-list-${++nextListId}`;

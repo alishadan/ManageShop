@@ -17,15 +17,19 @@
     align-content: start;
 }
 
-/* Option pages use a vertical menu: every option sits in its own div row. */
+/* Option pages use a vertical menu: every option sits in its own div row.
+   Each option takes half of the menu width and the column stays centred, so
+   the buttons no longer stretch across the whole window. */
 .pd__inner.option-list {
     display: flex;
     flex-direction: column;
+    align-items: center;
     gap: 8px;
 }
 
 .option-row {
     display: block;
+    width: 50%;
 }
 
 .option-row > .special_box {

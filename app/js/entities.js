@@ -1,19 +1,20 @@
 // Shared entity metadata.
 //
 // Field keys and input types are declared once here. Each screen picks the
-// label it needs from `labels`, so Add, View, Search and Edit cannot drift
-// apart when a field is added or renamed.
+// translation key it needs from `labels`, so Add, View, Search and Edit cannot
+// drift apart when a field is added or renamed. Labels are i18n keys; screens
+// resolve them with t() so the text follows the chosen language.
 
 const humanFields = [
     {
         key: 'name',
         type: 'text',
-        labels: { add: 'Name', edit: 'Name', view: 'Name', search: 'Name' },
+        labels: { add: 'field.name', edit: 'field.name', view: 'field.name', search: 'field.name' },
     },
     {
         key: 'phone',
         type: 'tel',
-        labels: { add: 'Telephone', edit: 'Phone', view: 'Phone', search: 'Phone' },
+        labels: { add: 'field.telephone', edit: 'field.phone', view: 'field.phone', search: 'field.phone' },
     },
 ];
 
@@ -22,47 +23,62 @@ export const ENTITY_FIELDS = {
         {
             key: 'name',
             type: 'text',
-            labels: { add: 'Product name', edit: 'Product name', view: 'Name', search: 'Name' },
+            labels: {
+                add: 'field.productName',
+                edit: 'field.productName',
+                view: 'field.name',
+                search: 'field.name',
+            },
         },
         {
             key: 'code',
             type: 'text',
-            labels: { add: 'Code', edit: 'Product code', view: 'Code', search: 'Code' },
+            labels: { add: 'field.code', edit: 'field.productCode', view: 'field.code', search: 'field.code' },
         },
         {
             key: 'buyPrice',
             type: 'number',
-            labels: { add: 'Buy price', edit: 'Purchase price', view: 'Buy price', search: 'Buy price' },
+            labels: {
+                add: 'field.buyPrice',
+                edit: 'field.purchasePrice',
+                view: 'field.buyPrice',
+                search: 'field.buyPrice',
+            },
         },
         {
             key: 'sellPrice',
             type: 'number',
-            labels: { add: 'Sell price', edit: 'Sale price', view: 'Sell price', search: 'Sell price' },
+            labels: {
+                add: 'field.sellPrice',
+                edit: 'field.salePrice',
+                view: 'field.sellPrice',
+                search: 'field.sellPrice',
+            },
         },
         {
             key: 'quantity',
             type: 'number',
-            labels: { add: 'Stock', edit: 'Stock', view: 'Stock', search: 'Stock' },
+            labels: { add: 'field.stock', edit: 'field.stock', view: 'field.stock', search: 'field.stock' },
         },
         {
             key: 'supplier',
             type: 'text',
-            labels: { add: 'Supplier', edit: 'Supplier', view: 'Supplier', search: 'Supplier' },
+            labels: { add: 'field.supplier', edit: 'field.supplier', view: 'field.supplier', search: 'field.supplier' },
         },
         {
             key: 'dollarPrice',
             type: 'number',
-            labels: { add: 'Dollar price', edit: 'Dollar price', view: 'Dollar price' },
+            labels: { add: 'field.dollarPrice', edit: 'field.dollarPrice', view: 'field.dollarPrice' },
         },
         {
             key: 'expiry',
             type: 'date',
-            labels: { add: 'Expiry date', edit: 'Expiry date', view: 'Expiry' },
+            labels: { add: 'field.expiryDate', edit: 'field.expiryDate', view: 'field.expiry' },
         },
         {
             key: 'produced',
             type: 'date',
-            labels: { add: 'Production date', edit: 'Production date', view: 'Produced' },
+            labels: { add: 'field.productionDate', edit: 'field.productionDate', view: 'field.produced' },
         },
     ],
     customer: humanFields,

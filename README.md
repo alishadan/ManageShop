@@ -1,7 +1,9 @@
-# ManageShop
+# EditManageShop
 
 A small shop manager for products, customers, suppliers and invoices.
 The frontend is plain HTML, CSS and JavaScript; the backend is Go with SQLite.
+The interface is available in English and Persian (Persian uses a right-to-left
+layout).
 
 ## Requirements
 
@@ -30,6 +32,19 @@ For example:
 go run ./cmd/editshop -addr :9090 -db data/shop.db -app app
 ```
 
+## Language
+
+**SETTINGS** in the header, next to **HOME** and **ABOUT**, changes the app
+language. English and Persian are available; Persian switches the whole
+interface to right-to-left. The choice is saved in the browser under the
+`editshop.language` localStorage key and is restored on the next start. No
+server setting is involved, and the backend keeps answering in English.
+
+All interface text lives in `app/js/i18n.js`. To translate a new string, add the
+same key to the `EN` and `FA` dictionaries and render it with `t(key)`; values
+may contain `{name}` placeholders. `tPlural(baseKey, count)` picks the `.one` or
+`.other` variant.
+
 ## Build
 
 ```powershell
@@ -51,7 +66,7 @@ The tests use temporary databases, so they never touch `shop.db`.
 cmd/editshop/        entry point: flags, server lifecycle, shutdown
 internal/server/     HTTP API, middleware, static file handler
 internal/database/   SQLite storage: entities, invoices, schema, seed
-app/                 frontend (HTML, CSS, ES modules)
+app/                 frontend (HTML, CSS, ES modules, i18n)
 doc/                 design notes, diagrams and the backend guide
 ```
 

@@ -4,14 +4,15 @@ EditManageShop - Design
 1. Layers
 ---------
 Template layer  App, Header, Navigation, Body          (main.js)
+Language layer  t, setLanguage, dictionaries EN/FA     (js/i18n.js)
 Routing layer   Pd                                     (js/pd.js)
-Page layer      Main, About, Invoice, Entity, Add,     (js/*.js)
-                View, Search, Edit
+Page layer      Main, About, Settings, Invoice, Entity, (js/*.js)
+                Add, View, Search, Edit
 Component layer SpecialBox, BlackBox, NameBox,         (js/box.js)
                 RawBox, PlusBox, SubmitBox, TextBox,
                 TopBar
 Data layer      api.js (HTTP calls), entities.js (field keys,
-                input types and per-screen labels)
+                input types and per-screen label keys)
 Backend layer   cmd/editshop/main.go, internal/server (HTTP API)
 Storage layer   internal/database (SQLite): database.go, schema.go,
                 seed.go, read.go, write.go, values.go
@@ -23,10 +24,11 @@ class App
   element    div.main
   header     Header
   body       Body
-  init()     mounts the app into #app and sets document.title
+  build(type)  builds the header and the body for one page
+  init()     applies the document language, mounts the app into #app and
+             subscribes to language changes
 
 class Header
-  title      string
   navigation Navigation
   element    header.header
   Contains a title span and the navigation.
@@ -34,6 +36,7 @@ class Header
 class Navigation
   home       BlackBox("HOME")
   about      BlackBox("ABOUT")
+  settings   BlackBox("SETTINGS")
   element    div.navigation
 
 class Body
@@ -43,6 +46,24 @@ class Body
 
 Both the header and the body call the same show(type) function, so every
 click that navigates passes a route string to Body.
+
+After a language change, App.build(currentType) replaces the header and the
+body, so menu labels, placeholders and the open page switch language while
+the user stays on the same page.
+
+2.1 Language (js/i18n.js)
+-------------------------
+EN and FA dictionaries hold every visible string under the same keys.
+t(key, vars)            current language, then English, then the key itself
+tPlural(base, count)    picks base.one or base.other
+setLanguage(code)       stores the choice, sets <html lang dir>, notifies
+                        subscribers
+onLanguageChange(fn)    lets App rebuild itself
+locale()                fa-IR for Persian dates, browser default for English
+applyDocumentLanguage() writes lang and dir on <html>
+
+The choice is stored in localStorage under "editshop.language". The inline
+script in main.html reads it before the first paint to avoid an RTL flash.
 
 3. Routing (js/pd.js)
 ---------------------
@@ -55,6 +76,7 @@ viewFor returns a factory function or null:
 
   home                          -> createMainPd
   about                         -> createAboutPd
+  settings                      -> createSettingsPd
   invoice                       -> createInvoicePd (options)
   purchaseinvoicepd | saleinvoicepd
                                 -> createInvoiceFormPd
@@ -75,9 +97,9 @@ not used.)
 4. Components (js/box.js)
 -------------------------
 class SpecialBox
-  text, callback
+  text, callback, route
   element  button.special_box
-  click -> callback(text.toLowerCase())
+  click -> callback(route ?? text.toLowerCase())
 
 class OptionList
   boxes, extraClassName
@@ -86,9 +108,9 @@ class OptionList
   stack one per line on the main page and every sub-main page.
 
 class BlackBox
-  text, callback
+  text, callback, route
   element  span.black_box
-  click -> callback(text.toLowerCase())
+  click -> callback(route ?? text.toLowerCase())
 
 class NameBox
   text
@@ -113,14 +135,16 @@ class TextBox
   element  div.text_box
 
 class TopBar
-  action, entityType, onNavigate
-  name     NameBox("<Action> <Entity>")
-  backBtn  SpecialBox("Back") -> onNavigate(entityType)
-  element  div.entity-header
+  actionKey, entityType, onNavigate
+  actionKey  "add", "view", "search" or "edit"
+  name       NameBox(t("topbar.<actionKey>", { entity }))
+  backBtn    SpecialBox(t("common.back")) -> onNavigate(entityType)
+  element    div.entity-header
 
-SpecialBox and BlackBox lowercase their text before calling the callback.
-Pages that need a specific route pass an explicit callback instead of
-relying on the text.
+SpecialBox and BlackBox lowercase their button text before calling the
+callback. Pages that need a specific route pass an explicit callback or a
+route argument instead of relying on the text, because translated labels are
+not routes.
 
 5. Pages
 --------
@@ -130,6 +154,11 @@ createMainPd(onNavigate)
 
 createAboutPd()
   div.about-pd with a heading and a paragraph.
+
+createSettingsPd()
+  div.settings-pd with a language radio group. Each option is a
+  button.language-option showing the language's native name; the active one
+  gets .is-active. Clicking calls setLanguage(code), which rebuilds the app.
 
 createEntityPd(entityName, onNavigate)
   OptionList.entity-pd with Back and the four action boxes:
@@ -372,6 +401,8 @@ box.css       .black_box, .special_box, .name_box, .raw_box,
               .plus_box, .submit-box, .text_box, .entity-header
 pages.css     add table, view table, search, edit layouts
 invoice.css   invoice header, rows, total box
+settings.css  .settings-pd, .language-option
+rtl.css       Persian font stack, letter-spacing reset, LTR number inputs
 
 10. Message layer
 -----------------

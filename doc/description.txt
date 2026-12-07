@@ -16,6 +16,10 @@ Data is stored in a SQLite file (shop.db) by the Go backend and survives
 page reloads and restarts. The database is seeded with sample records on
 first start.
 
+The interface is available in English and Persian. Persian switches the
+layout to right-to-left. The language is chosen on the Settings page and
+remembered by the browser.
+
 2. Template
 -----------
 Every screen uses the same template with two constant sections:
@@ -26,8 +30,9 @@ Every screen uses the same template with two constant sections:
 3. Navigation and routing
 -------------------------
 Header navigation:
-  HOME  -> home
-  ABOUT -> about
+  HOME     -> home
+  ABOUT    -> about
+  SETTINGS -> settings
 
 Main PD has four special boxes:
   INVOICE  -> invoice
@@ -47,6 +52,7 @@ Routes are strings. Matching is case-insensitive, so "AddProductPd" and
 
   home
   about
+  settings
   invoice
   product, customer, supplier
   AddProductPd, AddCustomerPd, AddSupplierPd
@@ -75,6 +81,14 @@ Clicking one opens the matching PD.
 6. About PD
 -----------
 Static text describing the purpose of the app.
+
+6.1 Settings PD
+---------------
+A language radio group with English and Persian. The current language is
+marked and its native name is shown for both options. Choosing a language
+switches every screen immediately, sets the document direction (left-to-right
+for English, right-to-left for Persian) and saves the choice in localStorage.
+The choice is restored on the next start. No server setting is involved.
 
 7. Invoice PD
 -------------
@@ -289,9 +303,13 @@ app/css/body.css              body template and main/entity menus
 app/css/box.css               box components
 app/css/pages.css             add, view, search and edit layouts
 app/css/invoice.css           invoice layout
+app/css/settings.css          settings page
+app/css/rtl.css               Persian and right-to-left adjustments
 app/js/box.js                 UI primitives
+app/js/i18n.js                English/Persian dictionaries, t(), language state
 app/js/pd.js                  page router
 app/js/aboutPD.js             About page
+app/js/settingsPD.js          Settings page (language)
 app/js/entityPd.js            entity menu
 app/js/AddEntity.js           add screens
 app/js/viewEntity.js          view screens

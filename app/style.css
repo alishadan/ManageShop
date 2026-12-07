@@ -3,6 +3,8 @@
 @import url("css/box.css");
 @import url("css/pages.css");
 @import url("css/invoice.css");
+@import url("css/settings.css");
+@import url("css/rtl.css");
 
 :root {
     --ink: #111111;

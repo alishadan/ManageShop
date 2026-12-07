@@ -29,7 +29,7 @@
 .add-table th,
 .add-table td {
     padding: 4px;
-    text-align: left;
+    text-align: start;
     vertical-align: bottom;
 }
 
@@ -66,7 +66,7 @@
 .view-table th,
 .view-table td {
     padding: 8px 10px;
-    text-align: left;
+    text-align: start;
     border-bottom: 1px solid var(--line);
     white-space: nowrap;
 }
@@ -80,6 +80,37 @@
 
 .view-table tbody tr:hover {
     background: #f9faf9;
+}
+
+.view-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.view-action {
+    padding: 4px 9px;
+    border: 1px solid var(--ink);
+    border-radius: 4px;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.view-action:hover {
+    background: var(--surface);
+}
+
+.view-action--danger {
+    border-color: var(--danger);
+    color: var(--danger);
+}
+
+.view-status {
+    margin: 6px 0;
+    color: var(--accent);
+    font-size: 13px;
 }
 
 .view-message,

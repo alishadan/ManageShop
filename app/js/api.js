@@ -8,15 +8,36 @@
 // If you run the Go server on a different port, change API_BASE to match.
 
 import { isEntity } from './entities.js';
+import { getLanguage, t } from './i18n.js';
 
 const API_BASE = 'http://localhost:8080';
 
 const TIMEOUT_MS = 10_000;
 
+// The Go server answers in English. These are its known error messages mapped
+// to translation keys so the UI can show them in the chosen language.
+const SERVER_ERRORS = {
+    'invoice not found': 'api.server.invoiceNotFound',
+    'method not allowed': 'api.server.methodNotAllowed',
+    'database error': 'api.server.databaseError',
+    'unknown entity (expected product, customer or supplier)': 'api.server.unknownEntity',
+    'request body is too large': 'api.server.bodyTooLarge',
+    'invalid JSON array': 'api.server.invalidJson',
+    'invalid JSON object': 'api.server.invalidJson',
+    'no records to save': 'api.server.nothingToSave',
+    'records must not be empty': 'api.server.nothingToSave',
+    'record must not be empty': 'api.server.emptyRecord',
+    'invoice must not be null': 'api.server.invalidJson',
+    'could not read request body': 'api.server.invalidJson',
+    'request body is empty': 'api.server.nothingToSave',
+    'invoice id in the body does not match the URL': 'api.server.idMismatch',
+    'record not found': 'api.server.recordNotFound',
+};
+
 function requireEntity(entityName) {
     const name = String(entityName ?? '').trim().toLowerCase();
     if (!isEntity(name)) {
-        throw new Error(`Unknown entity: ${entityName}`);
+        throw new Error(t('api.unknownEntity', { entity: entityName }));
     }
     return name;
 }
@@ -37,16 +58,21 @@ async function request(path, options = {}) {
     } catch (err) {
         const reason =
             err.name === 'TimeoutError'
-                ? `The backend at ${API_BASE} did not answer in time.`
-                : `Could not reach the backend at ${API_BASE}. Is the Go server running?`;
+                ? t('api.timeout', { base: API_BASE })
+                : t('api.unreachable', { base: API_BASE });
         throw new Error(reason);
     }
 
     if (!response.ok) {
-        let message = `Request failed with status ${response.status}.`;
+        let message = t('api.requestFailed', { status: response.status });
         try {
             const body = await response.json();
-            if (body && body.error) message = body.error;
+            const key = body && SERVER_ERRORS[body.error];
+            if (key) {
+                message = t(key);
+            } else if (body && body.error && getLanguage() === 'en') {
+                message = body.error;
+            }
         } catch {
             // Response was not JSON; keep the generic message.
         }
@@ -79,6 +105,14 @@ export async function saveDataBackend(entityName, records) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(records),
+    });
+}
+
+// viewEntity: deletes one product, customer or supplier by id.
+export async function deleteDataBackend(entityName, id) {
+    const entity = requireEntity(entityName);
+    return request(`/api/${entity}/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
     });
 }
 

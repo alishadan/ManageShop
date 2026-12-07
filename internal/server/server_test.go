@@ -2,6 +2,7 @@ package server
 
 import (
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -144,6 +145,49 @@ func TestSaveSingleAndArray(t *testing.T) {
 	decodeJSON(t, body, &many)
 	if !many.Success || len(many.Saved) != 2 {
 		t.Fatalf("array save response = %#v", many)
+	}
+}
+
+func TestDeleteEntity(t *testing.T) {
+	srv := newTestServer(t)
+
+	_, body := doRequest(t, http.MethodGet, srv.URL+"/api/customer", "")
+	var customers []map[string]any
+	decodeJSON(t, body, &customers)
+	if len(customers) != 3 {
+		t.Fatalf("list customers: got %d, want 3", len(customers))
+	}
+	id := int64(customers[0]["id"].(float64))
+
+	resp, body := doRequest(t, http.MethodDelete,
+		fmt.Sprintf("%s/api/customer/%d", srv.URL, id), "")
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("delete status = %d, want 200 (body %s)", resp.StatusCode, body)
+	}
+
+	resp, body = doRequest(t, http.MethodGet, srv.URL+"/api/customer", "")
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("list after delete: status = %d, want 200", resp.StatusCode)
+	}
+	decodeJSON(t, body, &customers)
+	if len(customers) != 2 {
+		t.Errorf("customers after delete: got %d, want 2", len(customers))
+	}
+
+	resp, _ = doRequest(t, http.MethodDelete,
+		fmt.Sprintf("%s/api/customer/%d", srv.URL, id), "")
+	if resp.StatusCode != http.StatusNotFound {
+		t.Errorf("second delete status = %d, want 404", resp.StatusCode)
+	}
+
+	resp, _ = doRequest(t, http.MethodDelete, srv.URL+"/api/customer/not-a-number", "")
+	if resp.StatusCode != http.StatusNotFound {
+		t.Errorf("bad id status = %d, want 404", resp.StatusCode)
+	}
+
+	resp, _ = doRequest(t, http.MethodDelete, srv.URL+"/api/purchase/1", "")
+	if resp.StatusCode != http.StatusNotFound {
+		t.Errorf("unknown entity status = %d, want 404", resp.StatusCode)
 	}
 }
 

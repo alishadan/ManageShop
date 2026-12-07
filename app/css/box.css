@@ -115,5 +115,5 @@
 }
 
 .entity-header .name_box {
-    margin-right: auto;
+    margin-inline-end: auto;
 }

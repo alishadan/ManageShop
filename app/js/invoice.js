@@ -1,5 +1,6 @@
 import { NameBox, SpecialBox, RawBox, PlusBox, SubmitBox, OptionList } from './box.js';
 import { attachProductSuggestions } from './nameSuggestions.js';
+import { locale, t, tPlural } from './i18n.js';
 import {
     getDataBackend,
     getInvoicesBackend,
@@ -23,17 +24,19 @@ const money = (value) => toNumber(value).toFixed(2);
 
 const formatDate = (value) => {
     const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? value || '—' : date.toLocaleString();
+    return Number.isNaN(date.getTime()) ? value || '—' : date.toLocaleString(locale());
 };
 
 const INVOICE_TYPES = {
-    sale: { label: 'Sale Invoice', party: 'Customer', priceKey: 'sellPrice' },
-    purchase: { label: 'Purchase Invoice', party: 'Supplier', priceKey: 'buyPrice' },
+    sale: { label: 'invoice.sale', party: 'invoice.party.customer', priceKey: 'sellPrice' },
+    purchase: { label: 'invoice.purchase', party: 'invoice.party.supplier', priceKey: 'buyPrice' },
 };
 
 const normalizeInvoiceType = (value) => (value === 'purchase' ? 'purchase' : 'sale');
 
-const invoiceTypeLabel = (value) => INVOICE_TYPES[normalizeInvoiceType(value)].label;
+const invoiceTypeLabel = (value) => t(INVOICE_TYPES[normalizeInvoiceType(value)].label);
+
+const invoiceParty = (value) => t(INVOICE_TYPES[normalizeInvoiceType(value)].party);
 
 class HeadInvoiceTop {
     constructor() {
@@ -43,13 +46,21 @@ class HeadInvoiceTop {
         this.supplierSuggestions = null;
 
         this.customerName = document.createElement('input');
-        this.customerName.placeholder = 'Customer Name';
-        this.customerName.setAttribute('aria-label', 'Customer name');
+        this.customerName.placeholder = t('invoice.partyName', { party: invoiceParty('sale') });
+        this.customerName.setAttribute(
+            'aria-label',
+            t('invoice.partyName', { party: invoiceParty('sale') })
+        );
 
         this.customerTelephone = document.createElement('input');
         this.customerTelephone.type = 'tel';
-        this.customerTelephone.placeholder = 'Customer Telephone';
-        this.customerTelephone.setAttribute('aria-label', 'Customer telephone');
+        this.customerTelephone.placeholder = t('invoice.partyTelephone', {
+            party: invoiceParty('sale'),
+        });
+        this.customerTelephone.setAttribute(
+            'aria-label',
+            t('invoice.partyTelephone', { party: invoiceParty('sale') })
+        );
 
         this.element.append(this.customerName, this.customerTelephone);
         this.setType('sale');
@@ -57,11 +68,11 @@ class HeadInvoiceTop {
 
     setType(type) {
         this.isPurchase = normalizeInvoiceType(type) === 'purchase';
-        const party = INVOICE_TYPES[normalizeInvoiceType(type)].party;
-        this.customerName.placeholder = `${party} Name`;
-        this.customerName.setAttribute('aria-label', `${party} name`);
-        this.customerTelephone.placeholder = `${party} Telephone`;
-        this.customerTelephone.setAttribute('aria-label', `${party} telephone`);
+        const party = invoiceParty(type);
+        this.customerName.placeholder = t('invoice.partyName', { party });
+        this.customerName.setAttribute('aria-label', t('invoice.partyName', { party }));
+        this.customerTelephone.placeholder = t('invoice.partyTelephone', { party });
+        this.customerTelephone.setAttribute('aria-label', t('invoice.partyTelephone', { party }));
     }
 
     // Purchase invoices suggest saved supplier names. Selecting one fills the
@@ -72,7 +83,7 @@ class HeadInvoiceTop {
         this.supplierSuggestions = attachProductSuggestions(this.customerName, {
             getProducts: () => (this.isPurchase ? getSuppliers() : []),
             getMeta: (supplier) => supplier?.phone ?? '',
-            listLabel: 'Supplier suggestions',
+            listLabel: t('suggest.supplierList'),
             onChoose: (supplier) => {
                 if (!this.isPurchase) return;
                 this.customerTelephone.value = String(supplier?.phone ?? '');
@@ -108,10 +119,10 @@ class HeadInvoiceBottom {
         this.element.className = 'invoice-row invoice-head';
 
         this.element.append(
-            new RawBox('Product').element,
-            new RawBox('Price').element,
-            new RawBox('Count').element,
-            new RawBox('Total').element
+            new RawBox(t('invoice.column.product')).element,
+            new RawBox(t('invoice.column.price')).element,
+            new RawBox(t('invoice.column.count')).element,
+            new RawBox(t('invoice.column.total')).element
         );
     }
 }
@@ -141,8 +152,8 @@ class InvoiceRecord {
 
         this.nameInput = document.createElement('input');
         this.nameInput.className = 'input_box';
-        this.nameInput.placeholder = 'Product name';
-        this.nameInput.setAttribute('aria-label', 'Product name');
+        this.nameInput.placeholder = t('field.productName');
+        this.nameInput.setAttribute('aria-label', t('field.productName'));
         this.nameInput.setAttribute('autocomplete', 'off');
         this.nameInput.setAttribute('role', 'combobox');
         this.nameInput.setAttribute('aria-autocomplete', 'list');
@@ -153,7 +164,7 @@ class InvoiceRecord {
         this.suggestions.className = 'invoice-suggestions';
         this.suggestions.id = this.listId;
         this.suggestions.setAttribute('role', 'listbox');
-        this.suggestions.setAttribute('aria-label', 'Product suggestions');
+        this.suggestions.setAttribute('aria-label', t('suggest.productList'));
         this.suggestions.hidden = true;
 
         this.productField = document.createElement('div');
@@ -166,7 +177,7 @@ class InvoiceRecord {
         this.priceInput.min = '0';
         this.priceInput.step = '0.01';
         this.priceInput.value = '0';
-        this.priceInput.setAttribute('aria-label', 'Price');
+        this.priceInput.setAttribute('aria-label', t('invoice.column.price'));
 
         this.countInput = document.createElement('input');
         this.countInput.className = 'input_box';
@@ -174,7 +185,7 @@ class InvoiceRecord {
         this.countInput.min = '0';
         this.countInput.step = '1';
         this.countInput.value = '1';
-        this.countInput.setAttribute('aria-label', 'Count');
+        this.countInput.setAttribute('aria-label', t('invoice.column.count'));
 
         this.totalDisplay = document.createElement('span');
         this.totalDisplay.className = 'price-count';
@@ -275,7 +286,9 @@ class InvoiceRecord {
 
             const price = document.createElement('span');
             price.className = 'invoice-suggestion-price';
-            price.textContent = `${money(this.getPrice(product))} · stock ${toNumber(product.quantity)}`;
+            price.textContent = `${money(this.getPrice(product))} · ${t('invoice.stock', {
+                count: toNumber(product.quantity),
+            })}`;
 
             option.append(label, price);
             option.addEventListener('mousedown', (event) => event.preventDefault());
@@ -373,14 +386,14 @@ class InvoiceRecord {
 }
 
 const PURCHASE_FIELDS = [
-    { key: 'code', label: 'Code', type: 'text' },
-    { key: 'buyPrice', label: 'Buy price', type: 'number', min: '0', step: '0.01' },
-    { key: 'sellPrice', label: 'Sell price', type: 'number', min: '0', step: '0.01' },
-    { key: 'quantity', label: 'Stock', type: 'number', min: '1', step: '1' },
-    { key: 'supplier', label: 'Supplier', type: 'text' },
-    { key: 'dollarPrice', label: 'Dollar price', type: 'number', min: '0', step: '0.01' },
-    { key: 'expiry', label: 'Expiry date', type: 'date' },
-    { key: 'produced', label: 'Production date', type: 'date' },
+    { key: 'code', label: 'field.code', type: 'text' },
+    { key: 'buyPrice', label: 'field.buyPrice', type: 'number', min: '0', step: '0.01' },
+    { key: 'sellPrice', label: 'field.sellPrice', type: 'number', min: '0', step: '0.01' },
+    { key: 'quantity', label: 'field.stock', type: 'number', min: '1', step: '1' },
+    { key: 'supplier', label: 'field.supplier', type: 'text' },
+    { key: 'dollarPrice', label: 'field.dollarPrice', type: 'number', min: '0', step: '0.01' },
+    { key: 'expiry', label: 'field.expiryDate', type: 'date' },
+    { key: 'produced', label: 'field.productionDate', type: 'date' },
 ];
 
 class PurchaseInvoiceRecord {
@@ -397,17 +410,17 @@ class PurchaseInvoiceRecord {
 
         const nameLabel = document.createElement('span');
         nameLabel.className = 'invoice-field-label';
-        nameLabel.textContent = 'Product name';
+        nameLabel.textContent = t('field.productName');
 
         this.nameInput = document.createElement('input');
-        this.nameInput.placeholder = 'Product name';
-        this.nameInput.setAttribute('aria-label', 'Product name');
+        this.nameInput.placeholder = t('field.productName');
+        this.nameInput.setAttribute('aria-label', t('field.productName'));
         nameField.append(nameLabel, this.nameInput);
 
         this.nameSuggestions = attachProductSuggestions(this.nameInput, {
             getProducts: this.getProducts,
             getMeta: (product) => String(product?.code ?? '').trim(),
-            listLabel: 'Product suggestions',
+            listLabel: t('suggest.productList'),
             onChoose: (product) => this.applyProduct(product),
         });
 
@@ -423,13 +436,13 @@ class PurchaseInvoiceRecord {
 
             const label = document.createElement('span');
             label.className = 'invoice-field-label';
-            label.textContent = field.label;
+            label.textContent = t(field.label);
 
             const input = document.createElement('input');
             input.type = field.type;
             input.step = field.step ?? '';
             input.min = field.min ?? '';
-            input.setAttribute('aria-label', field.label);
+            input.setAttribute('aria-label', t(field.label));
             if (field.key === 'quantity') {
                 input.value = '1';
             } else if (field.type === 'number') {
@@ -451,7 +464,7 @@ class PurchaseInvoiceRecord {
 
         const totalLabel = document.createElement('span');
         totalLabel.className = 'invoice-field-label';
-        totalLabel.textContent = 'Total';
+        totalLabel.textContent = t('invoice.column.total');
 
         this.totalDisplay = document.createElement('span');
         this.totalDisplay.className = 'price-count invoice-purchase-total';
@@ -585,7 +598,7 @@ class TotalBox {
 
         const label = document.createElement('span');
         label.className = 'total-label';
-        label.textContent = 'GRAND TOTAL:';
+        label.textContent = t('invoice.grandTotal');
 
         this.amountDisplay = document.createElement('span');
         this.amountDisplay.className = 'total-amount';
@@ -627,10 +640,10 @@ class InvoiceSection {
         this.rowsContainer.className = 'invoice-rows';
 
         this.totalBox = new TotalBox(this.rowsContainer);
-        this.plusBox = new PlusBox('Add Row', () => this.addNewRow());
+        this.plusBox = new PlusBox(t('common.addRow'), () => this.addNewRow());
 
-        this.saveBtn = new SubmitBox('Save Invoice', () => this.save());
-        this.newBtn = new SpecialBox('New', () => this.reset());
+        this.saveBtn = new SubmitBox(t('invoice.save'), () => this.save());
+        this.newBtn = new SpecialBox(t('common.new'), () => this.reset());
 
         this.status = document.createElement('p');
         this.status.className = 'invoice-status';
@@ -686,7 +699,9 @@ class InvoiceSection {
         this.headInvoice.bottom.element.hidden = this.invoiceType === 'purchase';
         this.headInvoice.top.clear();
         this.clearRows();
-        this.setStatus(`New ${INVOICE_TYPES[this.invoiceType].label.toLowerCase()}.`);
+        this.setStatus(
+            t('invoice.newType', { type: invoiceTypeLabel(this.invoiceType).toLowerCase() })
+        );
     }
 
     async loadProducts() {
@@ -749,15 +764,15 @@ class InvoiceSection {
             .map((row) => row.value);
 
         if (items.length === 0) {
-            this.setStatus('Add at least one product before saving.', true);
+            this.setStatus(t('invoice.addItemFirst'), true);
             return null;
         }
         if (items.some((item) => item.productName === '')) {
-            this.setStatus('Every item needs a product name.', true);
+            this.setStatus(t('invoice.itemNeedsName'), true);
             return null;
         }
         if (items.some((item) => item.price < 0 || item.quantity <= 0)) {
-            this.setStatus('Each item needs a price of 0 or more and a count above 0.', true);
+            this.setStatus(t('invoice.itemNeedsValues'), true);
             return null;
         }
 
@@ -786,7 +801,7 @@ class InvoiceSection {
             products = await getDataBackend('product');
         } catch (err) {
             console.error('Could not reload products after saving the invoice:', err);
-            return ' The products could not be updated.';
+            return t('invoice.syncFailed');
         }
         this.products = products;
 
@@ -857,16 +872,18 @@ class InvoiceSection {
 
         const notes = [];
         if (savedExisting > 0) {
-            notes.push(`${savedExisting} product${savedExisting === 1 ? '' : 's'} updated`);
+            notes.push(tPlural('invoice.syncUpdated', savedExisting));
         }
         if (savedNew > 0) {
-            notes.push(`${savedNew} new product${savedNew === 1 ? '' : 's'} saved`);
+            notes.push(tPlural('invoice.syncCreated', savedNew));
         }
         if (failures > 0) {
-            notes.push(`${failures} product${failures === 1 ? '' : 's'} could not be saved`);
+            notes.push(tPlural('invoice.syncFailedItem', failures));
         }
 
-        return notes.length > 0 ? ` ${notes.join(', ')}.` : '';
+        return notes.length > 0
+            ? t('invoice.syncNote', { notes: notes.join(t('common.listSeparator')) })
+            : '';
     }
 
     async saveNewSupplier(invoice) {
@@ -894,10 +911,10 @@ class InvoiceSection {
             if (Array.isArray(response?.saved)) {
                 this.suppliers.push(...response.saved);
             }
-            return ' New supplier saved.';
+            return t('invoice.supplierSaved');
         } catch (err) {
             console.error('Could not save the new supplier:', err);
-            return ' The supplier could not be saved.';
+            return t('invoice.supplierFailed');
         }
     }
 
@@ -906,7 +923,7 @@ class InvoiceSection {
         if (!invoice) return;
 
         this.saveBtn.element.disabled = true;
-        this.setStatus('Saving…');
+        this.setStatus(t('common.saving'));
 
         try {
             const response = await saveInvoiceBackend(invoice);
@@ -918,12 +935,21 @@ class InvoiceSection {
             this.invoiceType = normalizeInvoiceType(saved.type);
             this.headInvoice.top.setType(this.invoiceType);
             this.setStatus(
-                `Saved ${invoiceTypeLabel(saved.type).toLowerCase()} #${saved.id}.${supplierNote}${productNote}`
+                [
+                    t('invoice.savedStatus', {
+                        type: invoiceTypeLabel(saved.type).toLowerCase(),
+                        id: saved.id,
+                    }),
+                    supplierNote,
+                    productNote,
+                ]
+                    .filter(Boolean)
+                    .join(' ')
             );
             await this.loadProducts();
         } catch (err) {
             console.error(err);
-            this.setStatus(err.message || 'Could not save the invoice.', true);
+            this.setStatus(err.message || t('invoice.saveFailed'), true);
         } finally {
             this.saveBtn.element.disabled = false;
         }
@@ -958,7 +984,9 @@ class InvoiceSection {
         }
 
         this.totalBox.calculate();
-        this.setStatus(`Editing ${INVOICE_TYPES[type].label.toLowerCase()} #${invoice.id}.`);
+        this.setStatus(
+            t('invoice.editing', { type: invoiceTypeLabel(type).toLowerCase(), id: invoice.id })
+        );
         this.element.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
@@ -968,13 +996,13 @@ class InvoiceSection {
             this.renderSaved(invoices);
         } catch (err) {
             console.error(err);
-            this.renderSaved([], err.message || 'Could not load saved invoices.');
+            this.renderSaved([], err.message || t('invoice.savedFailed'));
         }
     }
 
     renderSaved(invoices, error = '') {
         const title = document.createElement('h2');
-        title.textContent = 'Saved Invoices';
+        title.textContent = t('invoice.savedTitle');
 
         const message = document.createElement('p');
         message.className = 'invoice-saved-message';
@@ -987,7 +1015,7 @@ class InvoiceSection {
         }
 
         if (invoices.length === 0) {
-            message.textContent = 'No saved invoices yet.';
+            message.textContent = t('invoice.savedEmpty');
             this.saved.replaceChildren(title, message);
             return;
         }
@@ -997,7 +1025,15 @@ class InvoiceSection {
 
         const thead = document.createElement('thead');
         const headRow = document.createElement('tr');
-        for (const label of ['#', 'Date', 'Type', 'Party', 'Items', 'Total', 'Actions']) {
+        for (const label of [
+            t('invoice.table.id'),
+            t('invoice.table.date'),
+            t('invoice.table.type'),
+            t('invoice.table.party'),
+            t('invoice.table.items'),
+            t('invoice.table.total'),
+            t('invoice.table.actions'),
+        ]) {
             const th = document.createElement('th');
             th.scope = 'col';
             th.textContent = label;
@@ -1018,7 +1054,7 @@ class InvoiceSection {
             const type = document.createElement('td');
             const typeBadge = document.createElement('span');
             typeBadge.className = `invoice-type invoice-type--${normalizeInvoiceType(invoice.type)}`;
-            typeBadge.textContent = normalizeInvoiceType(invoice.type) === 'purchase' ? 'Purchase' : 'Sale';
+            typeBadge.textContent = t(`invoice.type.${normalizeInvoiceType(invoice.type)}`);
             type.appendChild(typeBadge);
 
             const customer = document.createElement('td');
@@ -1041,8 +1077,8 @@ class InvoiceSection {
             const open = document.createElement('button');
             open.type = 'button';
             open.className = 'invoice-link';
-            open.textContent = 'Open';
-            open.setAttribute('aria-label', `Open invoice ${invoice.id}`);
+            open.textContent = t('common.open');
+            open.setAttribute('aria-label', t('invoice.openAria', { id: invoice.id }));
             open.addEventListener('click', () => {
                 if (this.onOpenInvoice) {
                     this.onOpenInvoice(invoice);
@@ -1054,8 +1090,8 @@ class InvoiceSection {
             const remove = document.createElement('button');
             remove.type = 'button';
             remove.className = 'invoice-link invoice-link--danger';
-            remove.textContent = 'Delete';
-            remove.setAttribute('aria-label', `Delete invoice ${invoice.id}`);
+            remove.textContent = t('common.delete');
+            remove.setAttribute('aria-label', t('invoice.deleteAria', { id: invoice.id }));
             remove.addEventListener('click', () => this.remove(invoice.id));
 
             actions.append(open, remove);
@@ -1068,7 +1104,7 @@ class InvoiceSection {
     }
 
     async remove(id) {
-        if (!window.confirm(`Delete invoice #${id}? This cannot be undone.`)) {
+        if (!window.confirm(t('invoice.confirmDelete', { id }))) {
             return;
         }
 
@@ -1077,12 +1113,12 @@ class InvoiceSection {
             if (this.currentId === id) {
                 this.reset();
             }
-            this.setStatus(`Deleted invoice #${id}.`);
+            this.setStatus(t('invoice.deleted', { id }));
             await this.loadSaved();
             await this.loadProducts();
         } catch (err) {
             console.error(err);
-            this.setStatus(err.message || 'Could not delete the invoice.', true);
+            this.setStatus(err.message || t('invoice.deleteFailed'), true);
         }
     }
 }
@@ -1094,10 +1130,10 @@ const takeQueuedInvoice = (type) => {
 };
 
 export function createInvoicePd(onNavigate) {
-    const back = new SpecialBox('Back', () => onNavigate('home'));
-    const purchase = new SpecialBox('Purchase Invoice', () => onNavigate('PurchaseInvoicePd'));
-    const sale = new SpecialBox('Sale Invoice', () => onNavigate('SaleInvoicePd'));
-    const view = new SpecialBox('View Invoices', () => onNavigate('ViewInvoicePd'));
+    const back = new SpecialBox(t('common.back'), () => onNavigate('home'));
+    const purchase = new SpecialBox(t('invoice.purchase'), () => onNavigate('PurchaseInvoicePd'));
+    const sale = new SpecialBox(t('invoice.sale'), () => onNavigate('SaleInvoicePd'));
+    const view = new SpecialBox(t('invoice.viewAll'), () => onNavigate('ViewInvoicePd'));
 
     return new OptionList(
         [back, purchase, sale, view],
@@ -1114,9 +1150,9 @@ export function createInvoiceFormPd(type, onNavigate) {
     const header = document.createElement('div');
     header.className = 'invoice-header';
 
-    const back = new SpecialBox('Back', () => onNavigate('invoice'));
-    const name = new NameBox(INVOICE_TYPES[invoiceType].label);
-    const print = new SpecialBox('Print', () => window.print());
+    const back = new SpecialBox(t('common.back'), () => onNavigate('invoice'));
+    const name = new NameBox(invoiceTypeLabel(invoiceType));
+    const print = new SpecialBox(t('common.print'), () => window.print());
 
     const section = new InvoiceSection({ mode: invoiceType });
 
@@ -1142,8 +1178,8 @@ export function createInvoiceViewPd(onNavigate) {
     const header = document.createElement('div');
     header.className = 'invoice-header';
 
-    const back = new SpecialBox('Back', () => onNavigate('invoice'));
-    const name = new NameBox('View Invoices');
+    const back = new SpecialBox(t('common.back'), () => onNavigate('invoice'));
+    const name = new NameBox(t('invoice.viewAll'));
 
     const section = new InvoiceSection({
         mode: 'view',

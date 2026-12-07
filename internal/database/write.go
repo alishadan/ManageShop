@@ -47,6 +47,33 @@ func (s *Store) Save(entity string, records []Record) ([]Record, error) {
 	return saved, nil
 }
 
+// Delete removes one record by id. The boolean reports whether a row existed.
+// Invoice items keep a product-name snapshot, so deleting a product leaves
+// saved invoices intact.
+func (s *Store) Delete(entity string, id int64) (bool, error) {
+	spec, err := specFor(entity)
+	if err != nil {
+		return false, err
+	}
+	if id <= 0 {
+		return false, nil
+	}
+
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	query := "DELETE FROM " + spec.table + " WHERE id = ?"
+	result, err := s.db.Exec(query, id)
+	if err != nil {
+		return false, fmt.Errorf("delete %s %d: %w", spec.table, id, err)
+	}
+	affected, err := result.RowsAffected()
+	if err != nil {
+		return false, fmt.Errorf("delete %s %d: rows affected: %w", spec.table, id, err)
+	}
+	return affected > 0, nil
+}
+
 // saveOne decides between insert and update, then returns the stored row.
 func (s *Store) saveOne(tx *sql.Tx, spec entitySpec, record Record) (Record, error) {
 	id, hasID := recordID(record)

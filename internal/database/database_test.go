@@ -106,6 +106,42 @@ func TestSaveMany(t *testing.T) {
 	}
 }
 
+func TestDelete(t *testing.T) {
+	store := openTestStore(t)
+
+	saved, err := store.Save("customer", []Record{{"name": "To Delete"}})
+	if err != nil {
+		t.Fatalf("Save: %v", err)
+	}
+	id, ok := saved[0]["id"].(int64)
+	if !ok || id <= 0 {
+		t.Fatalf("Save: got id %#v, want a positive int64", saved[0]["id"])
+	}
+
+	deleted, err := store.Delete("customer", id)
+	if err != nil {
+		t.Fatalf("Delete: %v", err)
+	}
+	if !deleted {
+		t.Fatal("Delete: reported nothing deleted")
+	}
+	if got := countRecords(t, store, "customer"); got != 3 {
+		t.Errorf("customer count after delete: got %d, want 3", got)
+	}
+
+	deleted, err = store.Delete("customer", id)
+	if err != nil {
+		t.Fatalf("second Delete: %v", err)
+	}
+	if deleted {
+		t.Error("second Delete: reported a delete for a missing record")
+	}
+
+	if _, err := store.Delete("invoice", id); !errors.Is(err, ErrUnknownEntity) {
+		t.Errorf("Delete unknown entity: got %v, want ErrUnknownEntity", err)
+	}
+}
+
 func TestSearch(t *testing.T) {
 	store := openTestStore(t)
 

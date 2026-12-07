@@ -1,0 +1,122 @@
+/* Settings page. */
+
+.settings-pd {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-width: 640px;
+}
+
+.settings-pd h2 {
+    margin: 0;
+    font-size: 20px;
+}
+
+.settings-intro {
+    margin: 0;
+    color: var(--muted);
+}
+
+.settings-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+.settings-heading {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.settings-hint {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.language-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.language-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 10px 14px;
+    border: 2px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+}
+
+.language-option:hover {
+    border-color: var(--accent);
+}
+
+.language-option.is-active {
+    border-color: var(--accent);
+    background: #e8f2e9;
+}
+
+.language-option-check {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    background: var(--paper);
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.language-option.is-active .language-option-check {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #fff;
+}
+
+.language-option-labels {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.language-option-native {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.language-option-name {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.settings-current {
+    margin: 0;
+    font-weight: 600;
+}
+
+.settings-note {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+}

@@ -1,6 +1,7 @@
 import { PlusBox, SubmitBox, TextBox, TopBar } from './box.js';
 import { saveDataBackend } from './api.js';
 import { fieldsFor, isEntity } from './entities.js';
+import { t } from './i18n.js';
 
 class EntityRecord {
     constructor(columns) {
@@ -10,12 +11,14 @@ class EntityRecord {
         this.element = document.createElement('tr');
 
         for (const column of columns) {
+            const label = t(column.labels.add);
+
             const cell = document.createElement('td');
             const input = document.createElement('input');
             input.type = column.type;
             input.name = column.key;
-            input.placeholder = column.labels.add;
-            input.setAttribute('aria-label', column.labels.add);
+            input.placeholder = label;
+            input.setAttribute('aria-label', label);
 
             cell.appendChild(input);
             this.element.appendChild(cell);
@@ -54,7 +57,7 @@ export class AddEntitySection {
         this.element.className = `add-entity-section add-${entityType}-section`;
 
         if (!isEntity(entityType)) {
-            this.element.textContent = `Unknown entity: ${entityType}`;
+            this.element.textContent = t('add.unknownEntity', { entity: entityType });
             return;
         }
 
@@ -68,7 +71,7 @@ export class AddEntitySection {
         for (const column of this.columns) {
             const th = document.createElement('th');
             th.scope = 'col';
-            th.textContent = column.labels.add;
+            th.textContent = t(column.labels.add);
             headRow.appendChild(th);
         }
         thead.appendChild(headRow);
@@ -80,8 +83,8 @@ export class AddEntitySection {
         this.scroll.className = 'add-table-wrap';
         this.scroll.appendChild(this.table);
 
-        this.plusBox = new PlusBox('Add Row', () => this.addRow());
-        this.submitBtn = new SubmitBox('Save All', () => this.submit());
+        this.plusBox = new PlusBox(t('common.addRow'), () => this.addRow());
+        this.submitBtn = new SubmitBox(t('common.saveAll'), () => this.submit());
 
         this.result = new TextBox('');
         this.result.element.hidden = true;
@@ -123,21 +126,26 @@ export class AddEntitySection {
     async submit() {
         const records = this.collectRecords();
         if (records.length === 0) {
-            this.showResult('Nothing to save. Fill at least one row.', true);
+            this.showResult(t('add.nothing'), true);
             return;
         }
 
         this.submitBtn.element.disabled = true;
-        this.showResult('Saving…');
+        this.showResult(t('common.saving'));
 
         try {
             await saveDataBackend(this.entityType, records);
 
-            this.showResult(`Saved ${records.length} ${this.entityType} record(s).`);
+            this.showResult(
+                t('add.saved', {
+                    count: records.length,
+                    entity: t(`entity.${this.entityType}`).toLowerCase(),
+                })
+            );
             this.clearRows();
         } catch (err) {
             console.error(err);
-            this.showResult(err.message || 'Could not save. Please try again.', true);
+            this.showResult(err.message || t('add.failed'), true);
         } finally {
             this.submitBtn.element.disabled = false;
         }
@@ -148,7 +156,7 @@ export function AddEntity(entityType, onNavigate) {
     const addEntityPd = document.createElement('div');
     addEntityPd.className = 'add-entity-pd';
 
-    const topBar = new TopBar('Add', entityType, onNavigate);
+    const topBar = new TopBar('add', entityType, onNavigate);
     const section = new AddEntitySection(entityType);
 
     // Submit lives in the header next to Back, as described in the design.

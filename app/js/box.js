@@ -1,11 +1,13 @@
+import { t } from './i18n.js';
+
 export class SpecialBox {
-    constructor(text, callback) {
+    constructor(text, callback, route) {
         this.element = document.createElement('button');
         this.element.type = 'button';
         this.element.className = 'special_box';
         this.element.textContent = text;
         this.element.addEventListener('click', () => {
-            if (callback) callback(text.toLowerCase());
+            if (callback) callback(route ?? text.toLowerCase());
         });
     }
 }
@@ -28,12 +30,12 @@ export class OptionList {
 }
 
 export class BlackBox {
-    constructor(text, callback) {
+    constructor(text, callback, route) {
         this.element = document.createElement('span');
         this.element.className = 'black_box';
         this.element.textContent = text;
         this.element.addEventListener('click', () => {
-            if (callback) callback(text.toLowerCase());
+            if (callback) callback(route ?? text.toLowerCase());
         });
     }
 }
@@ -59,7 +61,7 @@ export class PlusBox {
         // Support both PlusBox(callback) and PlusBox(text, callback).
         if (typeof text === 'function') {
             onAddCallback = text;
-            text = 'ADD ITEM';
+            text = t('common.addItem');
         }
 
         this.onAddCallback = onAddCallback;
@@ -82,7 +84,7 @@ export class SubmitBox {
         // Support both SubmitBox(callback) and SubmitBox(text, callback).
         if (typeof text === 'function') {
             onAddCallback = text;
-            text = 'Submit';
+            text = t('common.submit');
         }
 
         this.onAddCallback = onAddCallback;
@@ -109,13 +111,17 @@ export class TextBox {
 }
 
 export class TopBar {
-    constructor(action, entityType, onNavigate) {
+    constructor(actionKey, entityType, onNavigate, backRoute = '') {
         this.element = document.createElement('div');
         this.element.className = 'entity-header';
 
-        const label = entityType ? entityType.charAt(0).toUpperCase() + entityType.slice(1) : '';
-        this.name = new NameBox(`${action} ${label}`.trim());
-        this.backBtn = new SpecialBox('Back', () => onNavigate(entityType || 'home'));
+        // actionKey is one of add/view/search/edit; the page heading comes from
+        // the translation that combines the action with the entity name.
+        const entity = entityType ? t(`entity.${entityType}`) : '';
+        this.name = new NameBox(t(`topbar.${actionKey}`, { entity }));
+        this.backBtn = new SpecialBox(t('common.back'), () =>
+            onNavigate(backRoute || entityType || 'home')
+        );
 
         this.element.appendChild(this.name.element);
         this.element.appendChild(this.backBtn.element);
